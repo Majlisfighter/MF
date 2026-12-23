@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Majlis Fighter</title>
+<meta name="description" content="Majlis Fighter: لعبة قتال بحرينية مضحكة، 15 مقاتلًا وأربع ساحات، ضد الكمبيوتر أو أونلاين.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#140830">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Majlis Fighter">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:dark;--ink:#08160e;--g0:#04120a;--g1:#0b5e30;--g2:#12934a;--y:#f5e32a;--y2:#ffe81f;--red:#e8252f;--gold:#f5e32a;--cream:#f6fff0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--g0);color:var(--cream);font:500 16px/1.45 Tajawal,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#gl,#cv{position:fixed;inset:0 auto auto 0;width:100%;height:100%;display:block}
+body:not([data-m=fight]) #gl{visibility:hidden}#gl{pointer-events:none}
+.scr,#ctl{z-index:3}
+.scr{position:fixed;inset:0;display:none;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.scr.on{display:flex;flex-direction:column}
+[hidden]{display:none!important}
+h2,h3{font:400 34px/1.1 Lalezar,Tajawal,sans-serif;margin:0}
+/* أزرار بارزة مثل ألعاب الأركيد */
+button{--c1:#1fa857;--c2:#0b6a35;--sd:#053a1c;--tx:#fff;position:relative;font:400 22px/1.1 Lalezar,Tajawal,sans-serif;color:var(--tx);min-height:48px;padding:8px 24px;cursor:pointer;border:3px solid #08160e;border-radius:12px;background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:0 5px 0 var(--sd),0 5px 0 3px #08160e,inset 0 2px 0 rgba(255,255,255,.4);touch-action:manipulation;transition:transform .08s,box-shadow .08s,filter .12s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sd),0 1px 0 3px #08160e,inset 0 2px 0 rgba(255,255,255,.4)}
+@media(hover:hover){button:hover{filter:brightness(1.1)}}
+button:focus-visible,.tile:focus-visible{outline:3px solid #fff;outline-offset:4px}
+button.r{--c1:#fff27a;--c2:#f0c80c;--sd:#8a6d06;--tx:#1a1606}
+button.g{--c1:#ff6a52;--c2:#d0141f;--sd:#6d0410}
+button.b{--c1:#4cc4ff;--c2:#1266cf;--sd:#07306e}
+button:disabled{opacity:.5}
+button svg{width:1.4em;height:1.4em;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./m/three.min.js"}}</script>
+</head>
+<body data-m="load">
+<canvas id="gl"></canvas><canvas id="cv" aria-label="ساحة اللعب"></canvas>
+
+<style>
+#load{align-items:center;justify-content:flex-end;gap:12px;text-align:center;padding-bottom:max(30px,env(safe-area-inset-bottom))}
+#bar{width:min(560px,82vw);height:18px;border:3px solid #08160e;border-radius:9px;background:#1c1f22;overflow:hidden;direction:ltr}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(180deg,#8cf7a6,#25cf5c 40%,#0c8a39);transition:width .3s}
+#tip{font-weight:800;text-shadow:0 2px 0 #08160e,0 0 8px #000;min-height:1.5em}
+#go{display:none;font-size:32px;padding:12px 60px;animation:pu .8s infinite alternate}
+@keyframes pu{to{filter:brightness(1.12)}}
+</style>
+<section id="load" class="scr on"><button id="go" class="r"><span>اضغط للبدء<small>PRESS TO START</small></span></button><div id="tip">نسخّن الكرك…</div><div id="bar" role="progressbar" aria-label="التحميل"><i></i></div></section>
+
+<style>
+#menu,#modes{align-items:center;justify-content:flex-end;gap:16px;padding-bottom:max(26px,env(safe-area-inset-bottom))}
+#menu .big{width:min(400px,86%);min-height:78px;font-size:36px}
+#modes .m{display:grid;gap:15px;width:min(400px,88%)}
+#modes .m button{min-height:88px;font-size:clamp(28px,2.6vw,34px);padding:8px 12px}#modes .m small{display:block;font:500 17px/1.3 Tajawal;margin-top:2px}
+#modes .s,#menu .s{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ic{min-height:46px;padding:5px 16px;font-size:19px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:7px}
+.ic i{display:grid;place-items:center;font-size:17px}
+.ic.x{--c1:#ff6a52;--c2:#d0141f;--sd:#6d0410}
+#cog{position:fixed;z-index:7;top:max(12px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));width:50px;min-height:46px;padding:0;display:grid;place-items:center;font-size:22px}
+body[data-m=fight] #cog,body[data-m=load] #cog,body[data-m=vs] #cog,body[data-m=bye] #cog{display:none}
+#veil{position:fixed;inset:0;z-index:7;background:rgba(3,12,7,.45)}
+#drop{position:fixed;z-index:8;width:min(320px,calc(100vw - 24px));overflow:auto;touch-action:pan-y;display:grid;gap:9px;padding:13px 13px 17px;background:linear-gradient(180deg,#0e6a37,#06331b);border:4px solid var(--y);border-radius:16px;box-shadow:0 0 0 3px #08160e,0 18px 50px rgba(0,0,0,.6);transform-origin:50% 0;animation:dr .16s ease-out}
+@keyframes dr{from{transform:scaleY(.4);opacity:0}}
+#drop button{min-height:44px;font-size:20px;padding:4px 10px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 3px 0 var(--sd),0 3px 0 3px #08160e,inset 0 2px 0 rgba(255,255,255,.4)}
+#drop .row2{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#drop .row2 button{font-size:16px;flex-direction:column;gap:1px;padding:5px 2px}#drop i{display:grid;place-items:center;font-size:17px}
+#drop [aria-pressed=false]{--c1:#7d8a83;--c2:#4a564f;--sd:#26302a}
+#drop fieldset{border:0;margin:0;padding:0;display:flex;gap:7px}#drop legend{font:800 15px/1.5 Tajawal;color:var(--y);padding:0;margin-bottom:1px}#drop fieldset button{flex:1;font-size:18px;padding:3px 2px}#drop fieldset button[aria-checked=true]{--c1:#fff27a;--c2:#f0c80c;--sd:#8a6d06;--tx:#1a1606}
+#bye{align-items:center;justify-content:center;text-align:center;gap:14px;background:radial-gradient(70% 60% at 50% 50%,#0c6a35,#06100b)}#bye h2{font-size:clamp(44px,9vw,84px);color:var(--y2);text-shadow:0 4px 0 #8a6d06,0 7px 0 #08160e}#bye p{margin:0;font-size:19px}
+.ic[aria-pressed=false]{--c1:#7d8a83;--c2:#4a564f;--sd:#26302a}
+@media(max-height:430px){#menu,#modes{gap:11px;padding-bottom:14px}#menu .big{min-height:56px;font-size:28px;width:300px}#modes .m{gap:12px;width:300px}#modes .m button{min-height:62px;font-size:24px;padding:3px 6px}#modes .m small{font-size:14px}}
+@media(max-width:480px){#menu .s{display:grid;grid-template-columns:1fr 1fr;width:100%}#modes .s{width:100%}#modes .s .ic{padding:5px 12px}}
+</style>
+<section id="menu" class="scr"><button data-exit class="xb fx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>خروج</button><div id="onl" role="status">جاري الاتصال…</div><nav class="bar5"><button data-go="cpu"><span>ابدأ القتال</span></button><button class="on5" data-go="lobby"><span>أونلاين</span></button><button data-go="ladder"><span>البطولة</span></button><button data-go="train"><span>تدريب</span></button><button data-go="opt"><span>الإعدادات</span></button></nav></section>
+<section id="modes" class="scr" hidden></section>
+<section id="lobby" class="scr"><header><h2>صالة اللاعبين</h2><button data-go="net"><span>بالرمز</span></button><button data-back><span>رجوع</span></button><button data-exit class="xb"><span>خروج</span></button></header><div id="lbody"><div id="lme"><label for="lname">اسمك في الصالة</label><input id="lname" maxlength="14" autocomplete="off" placeholder="اكتب اسمك"><div class="av"><img id="lav" alt=""><button id="lch"><span>غيّر الصورة</span></button></div><button class="r" id="lquick"><span>تحدَّ أي لاعب</span></button><p id="lst" role="status"></p></div><div id="lall" aria-label="اللاعبون المتصلون"></div></div></section>
+<div id="inv" hidden><div class="card" role="dialog" aria-label="تحدٍّ"><img alt=""><h2></h2><p></p><div class="row"><button class="r" id="iyes"><span>يلا!</span></button><button id="ino"><span>بعدين</span></button></div></div></div>
+
+<style>
+#pick{gap:10px}
+#pick header{display:flex;align-items:center;gap:14px}
+#pick header h2{flex:1;font-size:clamp(26px,4vw,46px);color:var(--y2);text-shadow:0 3px 0 #8a6d06,0 5px 0 #08160e,2px 0 0 #08160e,-2px 0 0 #08160e,0 -2px 0 #08160e}
+#pick header button{min-height:44px;font-size:19px;padding:5px 20px}
+#duel{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) minmax(0,1fr);gap:clamp(10px,2vw,30px);direction:ltr;align-items:stretch}
+.cd{direction:rtl;display:flex;flex-direction:column;min-height:0;text-align:center}
+.pf{position:relative;flex:1 1 0;min-height:0;border:4px solid var(--y);border-radius:16px;background:radial-gradient(75% 55% at 50% 62%,#14a04c,#0a5a2c 55%,#07130d);overflow:hidden;box-shadow:0 0 0 3px #08160e,0 0 22px rgba(245,227,42,.35)}
+.pf>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;pointer-events:none}
+.pf canvas{position:absolute;bottom:0;width:36%;height:auto;pointer-events:none}#nA canvas{left:0}#nB canvas{right:0}
+.pf em{position:absolute;top:8px;z-index:2;font:400 19px/1 Lalezar;background:var(--y);color:#0c2414;border:2.5px solid #08160e;border-radius:7px;padding:4px 9px 2px;direction:ltr}#nA em{right:8px}#nB em{left:8px}
+.pf strong{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(70px,14vw,190px)/1 Lalezar;color:#7dff9a;text-shadow:0 0 30px #35e06a}
+.cd h3{font-size:clamp(25px,3.1vw,46px);color:var(--y2);text-shadow:0 3px 0 #8a6d06,0 5px 0 #08160e,2px 0 0 #08160e,-2px 0 0 #08160e,0 -2px 0 #08160e;line-height:1.15;margin-top:6px}
+.cd small{display:block;font:500 clamp(14px,1.3vw,18px)/1.2 Tajawal;color:#6fe0d0;direction:ltr;letter-spacing:.06em;margin-top:2px}.cd p{margin:6px 0 0;padding:6px 10px;min-height:3.6em;font-weight:500;font-size:clamp(14px,1.25vw,17px);line-height:1.5;background:rgba(3,12,7,.78);border-radius:9px}.cd p b{color:var(--y)}
+.cd section{display:grid;gap:2px;margin-top:6px}.cd section div{display:grid;grid-template-columns:4.4em 1fr;gap:8px;align-items:center;font:800 14px/1.35 Tajawal;text-align:right}
+.cd i{height:9px;border:2px solid #08160e;border-radius:5px;background:#1c1f22;overflow:hidden}.cd u{display:block;height:100%;background:linear-gradient(180deg,#fff27a,#f0c80c);transition:width .3s}
+.cd.off .pf{border-color:#1fa857}
+#mid{display:flex;flex-direction:column;gap:12px;min-height:0;justify-content:center;direction:rtl}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.tile{padding:0;min-height:0;aspect-ratio:1.04;border:3px solid #1fa857;border-radius:12px;background:#06331b;box-shadow:0 0 0 2.5px #08160e;overflow:hidden;transition:transform .1s}
+.tile:active{transform:scale(.96);box-shadow:0 0 0 2.5px #08160e}
+.tile span{position:absolute;inset:0;background:radial-gradient(80% 80% at 50% 40%,#178f49,#06331b)}
+.tile img{position:absolute;left:5%;top:-15%;width:90%;max-width:none;pointer-events:none}
+.tile b{position:absolute;inset-inline:0;bottom:0;background:rgba(3,10,6,.84);color:#fff;font:400 clamp(14px,1.35vw,20px)/1.35 Lalezar;padding-top:2px;white-space:nowrap}
+.tile strong{position:absolute;inset:0 0 18%;display:grid;place-items:center;font:400 clamp(34px,5vw,70px)/1 Lalezar;color:#9dffb0}
+.tile.a,.tile.b{border-color:var(--y2);box-shadow:0 0 0 2.5px #08160e,0 0 20px 3px rgba(255,232,31,.75);z-index:2}.tile.b{border-color:#5fd0ff;box-shadow:0 0 0 2.5px #08160e,0 0 20px 3px rgba(70,190,255,.8)}.tile.a.b{border-color:#fff}
+#lv{display:flex;gap:9px}
+#lv button{flex:1;min-height:46px;font-size:20px;padding:4px 6px}
+#lv button small{display:block;font:500 13px/1.2 Tajawal;opacity:.9}
+#lv button.on{--c1:#fff27a;--c2:#f0c80c;--sd:#8a6d06;--tx:#1a1606}
+#stg{display:none;flex:1;min-height:0;gap:14px;flex-direction:column}
+#pick[data-s="2"] #duel{display:none}#pick[data-s="2"] #stg{display:flex}
+#sBig{position:relative;flex:1;min-height:80px;background:#000 center 62%/cover;border:4px solid var(--y);border-radius:16px;box-shadow:0 0 0 3px #08160e;overflow:hidden}
+#sBig>div{position:absolute;inset:auto 0 0;padding:44px 22px 12px;background:linear-gradient(transparent,rgba(3,12,7,.92))}#sName{font:400 clamp(32px,6vw,66px)/1 Lalezar;color:var(--y2);text-shadow:0 4px 0 #08160e}#sDesc{font-weight:800}
+#st{display:flex;gap:12px}
+#st button{flex:1;padding:0;aspect-ratio:2.1;max-height:120px;min-height:0;background:center/cover;border:3px solid #1fa857;box-shadow:0 0 0 2.5px #08160e;overflow:hidden}
+#st b{position:absolute;inset-inline:0;bottom:0;background:rgba(3,10,6,.84);color:#fff;font:400 clamp(16px,2vw,22px)/1.4 Lalezar;padding-top:3px}
+#st button.on{border-color:var(--y2);box-shadow:0 0 0 2.5px #08160e,0 0 20px 3px rgba(255,232,31,.75)}
+#pick footer{display:flex;justify-content:center;padding-bottom:8px}#pick footer button{flex:0 1 340px;font-size:28px;min-height:54px}
+@media(max-aspect-ratio:1/1){#duel{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:10px}#nA{grid-area:1/1}#nB{grid-area:1/2}#mid{grid-area:2/1/3/3;gap:12px}#grid{gap:7px}.tile b{font-size:15px}.cd section{display:none}.cd p{font-size:13px;min-height:0;padding:5px 6px}.cd h3{font-size:27px;margin-top:3px}.pf canvas{width:42%}#st{display:grid;grid-template-columns:1fr 1fr}#st button{max-height:none}}
+@media(max-height:480px){#pick{gap:6px;padding-top:6px;padding-bottom:6px}#pick header h2{font-size:24px}#pick header button{min-height:44px;font-size:17px}#pick footer{position:absolute;inset-inline-end:80px;top:6px;padding:0}#pick footer button{min-height:44px;font-size:20px;padding:3px 34px;flex:none}#pick header{padding-inline-end:270px}#lv button{min-height:44px;font-size:16px;padding:2px}#lv button small{display:none}.cd p{font-size:13px;line-height:1.35;padding:3px 6px;min-height:0;margin-top:2px}.cd h3{font-size:23px;margin-top:0}.cd section{display:none}#mid{gap:10px}#duel{grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) minmax(0,1fr)}#grid{gap:6px}.tile{aspect-ratio:1.62}.tile img{width:62%;left:19%;top:-30%}.tile b{font-size:14px;line-height:1.2}#st button{max-height:74px}.pf em{font-size:15px}}
+</style>
+<section id="pick" class="scr" data-s="0">
+ <header><button data-back>رجوع</button><button data-exit class="xb">خروج</button><h2 id="pTitle">اختر مقاتلك</h2></header>
+ <div id="duel"><div class="cd" id="nA"></div><div id="mid"><div id="grid"></div><div id="lv" role="group" aria-label="مستوى المبارزة"></div></div><div class="cd" id="nB"></div></div>
+ <div id="stg"><div id="sBig"><div><div id="sName" style="position:static;padding:0;background:none"></div><span id="sDesc"></span></div></div><div id="st"></div></div>
+ <footer><button id="ok" class="r">تأكيد</button></footer>
+</section>
+
+<style>
+.pan{align-items:center;justify-content:center;background:rgba(3,12,7,.72)}
+.card{width:min(780px,100%);max-height:100%;overflow:auto;touch-action:pan-y;background:linear-gradient(180deg,#0e6a37,#06331b);border:4px solid var(--y);border-radius:18px;box-shadow:0 0 0 3px #08160e,0 20px 60px #000;padding:20px;display:flex;flex-direction:column;gap:14px}
+.card h2{color:var(--y2);text-shadow:0 3px 0 #08160e}.card p{margin:0}.card .row{display:flex;gap:12px;flex-wrap:wrap}.card .row button{flex:1 1 130px}
+#help table{width:100%;border-collapse:collapse;font-size:15px}#help td,#help th{padding:6px 5px;border-bottom:1px solid rgba(245,227,42,.28);text-align:right;vertical-align:top}#help th{font:400 18px Lalezar;color:var(--y)}
+kbd{font:800 14px Tajawal;background:#fbfff6;color:#08160e;border-radius:5px;padding:2px 7px;display:inline-block;direction:ltr}
+#code{font:400 60px/1 Lalezar;letter-spacing:.14em;text-align:center;direction:ltr;color:var(--y2)}
+#net input{font:400 32px Lalezar;width:100%;text-align:center;direction:ltr;letter-spacing:.2em;border:3px solid var(--y);border-radius:10px;padding:6px;background:#04120a;color:#fff;user-select:text;-webkit-user-select:text}
+#res{justify-content:flex-end;align-items:center;gap:10px;text-align:center}
+#res .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:min(720px,100%);padding-bottom:6px}#res .row button{flex:1 1 150px}
+</style>
+<section id="help" class="scr pan"><div class="card">
+ <h2>الضربات والتحكم</h2>
+ <table><tbody>
+ <tr><th>الحركة</th><th>لاعب ١</th><th>لاعب ٢</th></tr>
+ <tr><td>مشي، قفز، انخفاض</td><td><kbd>W A S D</kbd></td><td><kbd>↑ ← ↓ →</kbd></td></tr>
+ <tr><td>لكمة خفيفة / قوية</td><td><kbd>F</kbd> <kbd>G</kbd></td><td><kbd>K</kbd> <kbd>L</kbd></td></tr>
+ <tr><td>رفسة خفيفة / قوية</td><td><kbd>C</kbd> <kbd>V</kbd></td><td><kbd>,</kbd> <kbd>.</kbd></td></tr>
+ <tr><td>قذيفة (ومع ↓ لكمة صاعدة)</td><td><kbd>R</kbd></td><td><kbd>O</kbd></td></tr>
+ <tr><td>الخارقة ١ (عداد كامل)</td><td><kbd>T</kbd></td><td><kbd>P</kbd></td></tr><tr><td>الخارقة ٢ (ثلثا العداد تقريبًا)</td><td><kbd>E</kbd></td><td><kbd>I</kbd></td></tr></tbody></table>
+ <p><b>في الهاتف ثلاثة أزرار فقط:</b> لكمة ورفسة وصورة المقاتل. ضغطة = ضربة خفيفة، ضغطتان = ضربة قوية، وتطويل الضغط على اللكمة = قذيفة. صورة المقاتل للخارقة: إذا امتلأ العداد تطلق الأولى، ومع سحب العصا للأسفل (أو من علامة ٦٠٪) تطلق الثانية.</p>
+ <p><b>الاندفاع:</b> ضغطتان سريعتان للأمام = اندفاع، وللخلف = قفزة هروب.</p>
+ <p><b>الصد المثالي:</b> اضغط للخلف في لحظة وصول الضربة نفسها، فيختل توازن خصمك وتقدر ترد عليه.</p>
+ <p><b>الضربة المضادة:</b> اضرب خصمك وهو يبدأ ضربته، فتكون ضربتك أقوى. ولا تكثر من الصد: إذا امتلأ شريطه انكسر ودختَ.</p>
+ <p><b>الصد:</b> امشِ للخلف بعيدًا عن خصمك وقت الضربة. الرفسة الأرضية تُصد وأنت منخفض، وضربة القفز تُصد وأنت واقف.</p>
+ <p><b>حركات الأركيد:</b> أسفل ثم أمام مع لكمة = قذيفة. أمام، أسفل، أمام مع لكمة = لكمة صاعدة. وتقدر تكمّل الضربات ورا بعض، وتختمها بالخارقة.</p>
+ <p><b>الخارقتان:</b> الأولى أقوى وتحتاج العداد كاملًا، والثانية أسرع وتشتغل من علامة ٦٠٪.</p><p><b>الهروب:</b> لما تطلع العلامة الحمراء على الأرض ارجع للخلف بعيدًا عنها، أو انط للخلف. إذا خرجت منها قبل وصول الضربة فلتّ منها وخصمك يدوخ لحظة.</p>
+ <table id="supT"><thead><tr><th>المقاتل</th><th>الخارقة ١</th><th>الخارقة ٢</th></tr></thead><tbody></tbody></table>
+ <p style="opacity:.7;font-size:.8em">بعض صيحات القتال من مشروع <a href="snd/CREDITS.txt" target="_blank" rel="noopener" style="color:inherit">Freedoom</a> برخصة BSD.</p><button class="r" data-back>تمام</button></div></section>
+
+<section id="net" class="scr pan"><div class="card">
+ <h2>لاعب ضد لاعب عن بُعد</h2><p id="nMsg">كل لاعب يفتح اللعبة من جهازه. واحد ينشئ غرفة، والثاني يكتب الرمز.</p>
+ <div id="code" hidden></div>
+ <div id="nForm"><div class="row"><button id="mkRoom" class="r">أنشئ غرفة</button></div><p style="margin:14px 0 6px;font-weight:800"><label for="rc">عندك رمز؟</label></p><div class="row"><input id="rc" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"><button id="joinRoom">ادخل</button></div></div>
+ <button  data-back>رجوع</button></div></section>
+
+<button id="cog" aria-label="القائمة" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg></button>
+<div id="veil" hidden></div>
+<div id="drop" role="menu" aria-label="الإعدادات" hidden>
+ <button class="r" id="resume">▶ كمّل الهوشة</button>
+ <h3>الإعدادات</h3>
+ <div class="row2"><button id="tMusic"><i><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.600"/><circle cx="17.500" cy="16" r="2.600"/></svg></i>الموسيقى</button><button id="tSfx"><i><svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4zM16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg></i>المؤثرات</button><button id="tVoice"><i><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500V22"/></svg></i>المعلّق</button></div>
+ <label class="sld"><span>الموسيقى</span><input type="range" id="sMus" min="0" max="100" step="5"><output></output></label><label class="sld"><span>الأصوات</span><input type="range" id="sFx" min="0" max="100" step="5"><output></output></label><label class="sld"><span>الإضاءة</span><input type="range" id="sBr" min="60" max="140" step="5"><output></output></label>
+ <fieldset id="oFx"><legend>قوة المؤثرات</legend></fieldset><fieldset id="oVb"><legend>اهتزاز الجهاز</legend></fieldset>
+ <fieldset id="oLv"><legend>مستوى الخصم</legend></fieldset><fieldset id="oTm"><legend>مدة الجولة بالثواني</legend></fieldset><fieldset id="oRd"><legend>الفوز من</legend></fieldset>
+ <button id="tFull"><i><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></i>ملء الشاشة</button><button id="pHelp">طريقة اللعب</button>
+ <button id="dBack">↩ رجوع</button><button id="quit">القائمة الرئيسية</button><button class="g" id="exit">✕ خروج من اللعبة</button>
+</div>
+<div id="ask" role="dialog" aria-labelledby="askT" hidden><div class="card"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button class="r" id="askN">كمّل اللعب</button><button id="askY"></button></div></div></div>
+<section id="bye" class="scr"><h2>في أمان الله!</h2><p>طلعت من اللعبة. تقدر تسكّر الصفحة الحين.</p><button class="r" id="again2">ارجع للعبة</button></section>
+
+<section id="res" class="scr"><div class="fx"><button data-nback><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>رجوع</button><button data-exit class="xb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>خروج</button></div><div class="row"><button class="r" id="again">إعادة النزال</button><button class="g" id="repick">غيّر المقاتلين</button><button id="home">القائمة</button></div></section>
+
+<style>
+#ctl{position:fixed;inset:0;pointer-events:none;display:none;direction:ltr}#ctl.on{display:block}
+#ctl #pz{position:absolute;top:max(8px,env(safe-area-inset-top));left:50%;transform:translate(-50%,72px);pointer-events:auto;min-height:44px;width:44px;padding:0;border-radius:50%;background:#0f3d22;border:3px solid #f5e32a;box-shadow:0 0 0 2.5px #08160e}
+#ctl #pz::before,#ctl #pz::after{content:'';position:absolute;inset:12px auto 12px 13px;width:5px;height:auto;clip-path:none;background:#fff;border-radius:2px;z-index:0}#ctl #pz::after{left:21px}
+@media(max-height:480px){#ctl #pz{transform:translate(-50%,46px);opacity:.8}}
+#deck{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.018) 0 3px,transparent 3px 9px),radial-gradient(80% 90% at 50% 40%,#0f7a3d,#06331b 75%),#04120a}
+#deck::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:#f5e32a}
+.pad{position:absolute;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:0 max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.stick{pointer-events:auto;touch-action:none;width:var(--sk);height:var(--sk);border-radius:50%;position:relative;flex:none;background:radial-gradient(circle,rgba(255,255,255,.05) 30%,rgba(8,4,14,.55) 62%,rgba(8,4,14,.75));border:2px solid rgba(255,240,205,.75);box-shadow:0 0 0 4px rgba(11,7,16,.8),0 0 0 5.5px rgba(240,194,90,.6),inset 0 0 30px rgba(0,0,0,.6);opacity:.95}
+.stick u{position:absolute;width:0;height:0;border:calc(var(--sk)*.055) solid transparent;border-bottom-color:rgba(255,220,140,.85);border-top:0;left:50%;top:6%;margin-left:calc(var(--sk)*-.055);transform-origin:50% calc(var(--sk)*.41)}
+.stick u:nth-child(2){transform:rotate(90deg)}.stick u:nth-child(3){transform:rotate(180deg)}.stick u:nth-child(4){transform:rotate(270deg)}
+.stick i{position:absolute;width:48%;height:48%;left:26%;top:26%;border-radius:50%;background:radial-gradient(circle at 36% 26%,#ffd0d4,#ff4a5e 22%,#c8102e 58%,#5e0618);border:3px solid #160d12;box-shadow:0 7px 9px rgba(0,0,0,.5)}
+.btns{display:grid;grid-template-columns:repeat(3,var(--bt));gap:calc(var(--bt)*.15) calc(var(--bt)*.13);touch-action:none;flex:none}
+.btns button{pointer-events:auto;transform:none;touch-action:none;width:var(--bt);height:var(--bt);min-height:0;padding:0;border-radius:50%;filter:none;transition:none;opacity:.95;--a:#6fbcff;--d:#1c58b8;--e:#081c4a;background:radial-gradient(circle at 50% 8%,rgba(255,255,255,.75),transparent 42%),radial-gradient(circle at 50% 62%,var(--a),var(--d) 48%,var(--e) 82%);border:2px solid rgba(255,240,205,.9);box-shadow:0 0 0 3px #0b0710,0 0 0 4.5px rgba(240,194,90,.75),0 6px 16px rgba(0,0,0,.6)}
+
+.btns button:nth-child(3n+1){margin-top:calc(var(--bt)*.22);margin-bottom:calc(var(--bt)*-.22)}.btns button:nth-child(3n+2){margin-top:calc(var(--bt)*.07);margin-bottom:calc(var(--bt)*-.07)}
+.btns{padding-bottom:calc(var(--bt)*.24)}
+.btns span{position:absolute;inset:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;pointer-events:none}.btns svg{width:58%;height:58%;margin-top:-8%;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;color:#ffe27a;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}.btns img{width:96%;margin-top:6%;-webkit-user-drag:none}
+.btns b{position:absolute;left:50%;bottom:-3%;transform:translateX(-50%);white-space:nowrap;font:400 calc(var(--bt)*.21)/1.1 Lalezar;color:#fff;-webkit-text-stroke:3.5px #160d12;paint-order:stroke fill;pointer-events:none;direction:rtl}
+.btns [data-b=HP],.btns [data-b=HK]{--a:#ff7f70;--d:#d4142f;--e:#650618}.btns [data-b=SP]{--a:#79efb4;--d:#129a63;--e:#064a31}
+.btns [data-b=SU],.btns [data-b=SX]{--a:#8b7a62;--d:#54432f;--e:#2a1f14}
+.btns [data-b=SU]::before,.btns [data-b=SX]::before{content:'';position:absolute;z-index:0;inset:-10px;border-radius:50%;background:conic-gradient(#ffe81f calc(var(--m,0)*1%),rgba(22,8,16,.85) 0);-webkit-mask:radial-gradient(closest-side,transparent 84%,#000 85%);mask:radial-gradient(closest-side,transparent 84%,#000 85%)}
+.btns [data-b=SU].rdy,.btns [data-b=SX].rdy{--a:#fff3b0;--d:#f5a81e;--e:#a4530a;animation:rd .7s infinite alternate}
+.btns{position:relative}.btns button[data-b=SX]{position:absolute;right:0;bottom:calc(100% + var(--bt)*.02);width:calc(var(--bt)*.88);height:calc(var(--bt)*.88);margin:0}.btns [data-b=SX] img{filter:hue-rotate(150deg) saturate(1.3)}.btns [data-b=SX].rdy{--a:#c9fff0;--d:#14b88a;--e:#04503c}.two .btns button[data-b=SX]{right:calc(100% + var(--bt)*.14);bottom:calc(var(--bt)*.1)}
+@keyframes rd{to{box-shadow:0 0 0 2.5px #fff,0 0 0 4.500px #160d12,0 0 26px 12px #ffb52e}}
+.btns button.dn{transform:translateY(calc(var(--bt)*.07)) scale(.95);filter:brightness(1.3);box-shadow:0 0 0 3px #fff,0 0 22px var(--a)}
+.two .pad:nth-of-type(3) .stick i,.p2 .stick i{background:radial-gradient(circle at 36% 26%,#dcf0ff,#5ab4ff 22%,#1f66d8 58%,#0a1c5c)}
+</style>
+<style id="skin">
+/* هوية الأركيد: بنفسجي كهربائي، وردي للاعب ١ وأزرق للاعب ٢ */
+:root{color-scheme:dark;--ink:#12061f;--g0:#1c0a3c;--y:#ff5ae6;--y2:#ff5ae6;--red:#e6005c;--cream:#fff;--paper:#25104f;--p1:#e6005c;--p2:#0a6fe0;--lime:#a8f03a}
+html,body{background:#160630;color:#fff}
+button{--c1:#3a1a78;--tx:#fff;font-size:21px;border:2px solid #b58cff;border-radius:3px;background:var(--c1);color:var(--tx);box-shadow:0 0 0 2px var(--ink);transform:skewX(-9deg)}
+button>*{transform:skewX(9deg)}
+button:active{filter:brightness(1.3)}
+button:focus-visible,.tile:focus-visible{outline:3px solid #ffe14a;outline-offset:2px}
+button.r{--c1:linear-gradient(180deg,#ff3f8e,#e6005c 55%,#a8004a);--tx:#fff;border-color:#ffc2dc}button.g{--c1:#1c0a3c;--tx:#fff}button.b{--c1:linear-gradient(180deg,#3c9bff,#0a6fe0 55%,#064aa4);border-color:#bfe0ff}
+.ic.x{--c1:#1c0a3c}.ic{min-height:44px;font-size:18px;box-shadow:0 0 0 2px var(--ink)}
+#menu{gap:12px}#menu .big{min-height:70px;font-size:38px;box-shadow:0 0 0 2px var(--ink),0 0 26px rgba(255,60,150,.75)}#menu .train{width:min(300px,64%);min-height:50px;font-size:25px}
+#modes .m{gap:12px}#modes .m button{min-height:74px}
+#go{box-shadow:0 0 0 2px var(--ink),0 0 26px rgba(255,60,150,.75)}
+#bar{background:#1c0a3c;border:2px solid #fff;border-radius:2px;height:16px;transform:skewX(-20deg)}#bar i{background:linear-gradient(90deg,#12d64a,#a8f03a,#f6f03a)}
+#tip{color:#fff;text-shadow:0 2px 0 #12061f,0 0 8px #12061f}
+#cog{background:#25104f;width:48px;min-height:46px}
+#veil{background:rgba(12,3,30,.62)}
+#drop,.card{background:linear-gradient(160deg,#3b1480,#1b0c4c 60%,#0f2c74);border:2.5px solid #ff5ae6;border-radius:4px;box-shadow:0 0 0 2px var(--ink),0 0 30px rgba(255,90,230,.4);color:#fff}
+#drop button{box-shadow:0 0 0 1.5px var(--ink);--c1:#4a2592}#drop button.r{--c1:#e6005c}#drop button.g{--c1:#160630}
+#drop legend{color:#ffb6f4}#drop [aria-pressed=false],.ic[aria-pressed=false]{--c1:#1e1036;--tx:#a996c9;border-color:#6b558f}
+#drop fieldset button[aria-checked=true]{--c1:#0a6fe0;--tx:#fff;border-color:#fff}
+#bye{background:linear-gradient(160deg,#5a0f7a,#1b0c4c 60%,#0a4a9c)}#bye h2{color:#fff;text-shadow:0 0 18px #ff5ae6}
+#pick header h2,.card h2,#code{color:#fff;text-shadow:0 0 14px #ff3df0,0 3px 0 #12061f}
+.pf{border:3px solid #ff5ae6;border-radius:3px;box-shadow:0 0 0 2px var(--ink),0 0 18px rgba(255,90,230,.5);transform:skewX(-6deg)}
+#nA .pf{background:linear-gradient(150deg,#ff4a92,#c2004e 55%,#5c0040);border-color:#ff9ac4}#nB .pf{background:linear-gradient(210deg,#4fb0ff,#0a5fd0 55%,#082a78);border-color:#7fd4ff}
+.pf>img{transform:skewX(6deg) scale(1.08)}.cd.off .pf{border-color:#8a6ac8;background:#25104f}.pf strong{color:#b58cff;text-shadow:0 0 20px #b03aff}
+.pf em{background:#fff;color:#12061f;border:0;border-radius:2px}
+.cd h3{color:#fff;text-shadow:0 3px 0 #12061f,0 0 12px #12061f}.cd small{color:#ffb6f4;font-weight:800}.cd p{background:rgba(14,4,34,.72);border:0;border-radius:2px;color:#fff}.cd p b{color:#a8f03a}
+.cd i{background:#160630;border:1.5px solid #fff;transform:skewX(-20deg);border-radius:1px}.cd u{background:linear-gradient(90deg,#12d64a,#f6f03a)}
+#grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:7px 5px;padding:0 6px}
+.tile{border:2px solid #cfb6ff;border-radius:2px;background:#25104f;box-shadow:0 0 0 1.5px var(--ink);transform:skewX(-11deg);aspect-ratio:.72}
+.tile>*{transform:none}.tile:active{transform:skewX(-11deg) scale(.95);box-shadow:none}
+.tile img{transform:skewX(11deg);width:142%;left:-21%;top:2%}.tile strong{color:#ff9af2;text-shadow:0 0 16px #ff3df0}
+.tile span{background:linear-gradient(170deg,color-mix(in srgb,var(--fc,#7a3aff) 70%,#fff),color-mix(in srgb,var(--fc,#7a3aff) 75%,#1b0c4c) 60%,#1b0c4c)}
+.tile b{background:linear-gradient(transparent,rgba(12,3,30,.92) 38%);color:#fff;border:0;padding-top:9px;font-size:clamp(13px,1.35vw,18px)}
+.tile.a{border-color:#fff;box-shadow:0 0 0 3px #e6005c,0 0 18px 4px #ff3df0;z-index:3}.tile.b{border-color:#fff;box-shadow:0 0 0 3px #0a6fe0,0 0 18px 4px #3aa8ff;z-index:3}.tile.a.b{box-shadow:0 0 0 3px #e6005c,0 0 0 6px #0a6fe0}
+@media(max-aspect-ratio:1/1){#grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 6px}.tile{aspect-ratio:.98}.tile img{width:112%;left:-6%;top:-2%}.tile b{font-size:15px}}
+@media(max-height:480px){.tile{aspect-ratio:.64}.tile img{width:170%;left:-35%}.tile b{font-size:11px;line-height:1.3}#grid{gap:5px 4px}}
+#lv button.on{--c1:#0a6fe0;--tx:#fff;border-color:#fff}
+#sBig{border:3px solid #ff5ae6;border-radius:3px;box-shadow:0 0 0 2px var(--ink),0 0 20px rgba(255,90,230,.5)}#sBig>div{background:linear-gradient(transparent,rgba(20,5,46,.88));color:#fff}#sDesc{display:block;margin-top:8px}#sName{color:#fff;text-shadow:0 3px 0 #12061f}
+#st button{border:2px solid #cfb6ff;box-shadow:0 0 0 1.5px var(--ink)}#st b{background:rgba(20,5,46,.88);color:#fff;border:0}#st button.on{border-color:#fff;box-shadow:0 0 0 3px #e6005c,0 0 16px 3px #ff3df0}
+.pan{background:rgba(12,3,30,.62)}#help th{color:#ffb6f4}#help td,#help th{border-color:rgba(255,255,255,.18)}kbd{background:#fff;color:#12061f}
+#net input{background:#160630;color:#fff;border:2px solid #b58cff}
+.pf canvas{display:none}
+/* أزرار القتال: ثلاثة فقط، شفافة فوق الساحة */
+#ctl #pz{top:calc(env(safe-area-inset-top) + var(--pt,0px));transform:translate(-50%,0);width:44px;min-height:44px;background:none;border:0;box-shadow:none}
+#ctl #pz::before,#ctl #pz::after{inset:14px auto 14px 15px;width:5px;background:#fff;box-shadow:0 0 0 2px #12061f;border-radius:1px}#ctl #pz::after{left:25px}
+.pad{align-items:flex-end;padding:0 max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.stick{background:rgba(24,8,54,.32);border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 2px rgba(18,6,31,.4);opacity:1}
+.stick i,.two .pad:nth-of-type(3) .stick i{width:44%;height:44%;left:28%;top:28%;background:#e6005c;border:2px solid #fff;box-shadow:0 0 0 2px #12061f}.p2 .stick i,.two .pad:nth-of-type(3) .stick i{background:#0a6fe0}
+.btns{position:relative;display:block;width:calc(var(--bt)*2.25);height:calc(var(--bt)*2.2);padding:0}
+.btns button,.btns button:nth-child(n){position:absolute;margin:0;opacity:.94;transform:none;background:var(--a);border:2px solid #fff;box-shadow:0 0 0 2px #12061f;border-radius:50%}
+.btns button>*{transform:none}
+.btns [data-b=LP]{--a:rgba(230,0,92,.86);right:0;bottom:0;width:calc(var(--bt)*1.12);height:calc(var(--bt)*1.12)}
+.btns [data-b=LK]{--a:rgba(10,111,224,.88);left:0;bottom:0}
+.btns [data-b=SU]{--a:rgba(24,8,54,.8);right:calc(var(--bt)*.10);top:0}
+.btns svg{width:62%;height:62%;margin:0;color:#fff;filter:none}.btns img{width:100%;margin-top:4%;border-radius:50%}
+.btns [data-b=SU]::before{inset:-7px;background:conic-gradient(#a8f03a calc(var(--m,0)*1%),rgba(18,6,31,.7) 0)}
+.btns [data-b=SU] img{filter:grayscale(1) brightness(.7)}.btns [data-b=SU].half img{filter:none}.btns [data-b=SU].half{--a:#0a6fe0}
+.btns [data-b=SU].rdy{--a:#ff5ae6;animation:rd .7s infinite alternate}.btns [data-b=SU].rdy img{filter:none}
+@keyframes rd{to{box-shadow:0 0 0 2px #12061f,0 0 18px 6px rgba(255,90,230,.9)}}
+.btns button.dn{filter:brightness(1.3);box-shadow:0 0 0 4px #fff;opacity:1}.btns button.hv{--a:#ff9a1a}
+#menu .s[hidden]{display:none}
+@media(min-aspect-ratio:1/1){#load{align-items:flex-start;padding-inline-start:0}#load>*{margin-inline-start:4vw;width:40vw}#load #go{padding:12px 0}}
+
+/* شاشة الاختيار: بنفسجي كهربائي، بطاقتان مائلتان كبيرتان وشبكة في الوسط */
+#pick header{direction:rtl;padding-inline-end:64px}#pick header h2{order:0;color:#fff;text-shadow:0 0 16px #ff3df0,0 4px 0 #12061f;font-size:clamp(26px,3.6vw,44px)}
+#pick header button{order:1;--c1:#25104f}
+#pick #ok{--c1:linear-gradient(180deg,#ff3f8e,#e6005c 55%,#a8004a);--tx:#fff;border-color:#ffc2dc;white-space:nowrap;box-shadow:0 0 0 2px var(--ink),0 0 22px rgba(255,60,150,.7)}
+.pf canvas{display:none}
+#pick .pf{border-width:3px;border-radius:4px}
+#pick #nA .pf{background:linear-gradient(170deg,rgba(255,46,134,.60),rgba(110,0,80,.35) 60%,rgba(30,6,60,.75));border-color:#ff6ab4;box-shadow:0 0 0 2px var(--ink),0 0 24px rgba(255,60,160,.65)}
+#pick #nB .pf{background:linear-gradient(190deg,rgba(40,190,255,.60),rgba(0,60,150,.35) 60%,rgba(10,10,70,.75));border-color:#5fdcff;box-shadow:0 0 0 2px var(--ink),0 0 24px rgba(60,200,255,.65)}
+#pick .cd.off .pf{background:rgba(24,8,54,.6);border-color:#8a6ac8;box-shadow:0 0 0 2px var(--ink)}
+.pf>img{object-fit:cover;object-position:50% 0}
+#pick .pf em{background:#fff;color:#12061f;border:0;border-radius:2px;font-size:22px;padding:5px 10px 2px;top:10px}
+#pick .cd h3{font-size:clamp(28px,3.4vw,50px);color:#fff;text-shadow:0 0 14px #ff3df0,0 3px 0 #12061f}#pick #nB h3{text-shadow:0 0 14px #20b8ff,0 3px 0 #12061f}
+#pick .cd p{background:rgba(14,4,34,.78)}#pick .cd section{display:none}
+#pick #grid{padding:0 10px;gap:8px 7px}
+#pick .tile{transform:skewX(-7deg);border:2px solid #b06cff;border-radius:3px;aspect-ratio:1.12}#pick .tile img{transform:skewX(7deg);width:96%;left:2%;top:-3%}#pick .tile b{transform:skewX(7deg);font-size:clamp(13px,1.3vw,19px);background:linear-gradient(transparent,rgba(12,3,30,.94) 45%);padding-top:8px}
+#pick .tile span{background:linear-gradient(170deg,#6a2ac0,#2a1468 60%,#123a86)}
+#pick .tile.a{border-color:#fff;box-shadow:0 0 0 3px #ff1f86,0 0 20px 5px rgba(255,50,170,.9)}#pick .tile.b{border-color:#fff;box-shadow:0 0 0 3px #12a8ff,0 0 20px 5px rgba(40,180,255,.9)}#pick .tile.a.b{box-shadow:0 0 0 3px #ff1f86,0 0 0 6px #12a8ff}
+#mid{justify-content:flex-start}
+@media(min-aspect-ratio:1/1){#pick header button{order:2}#pick header{padding-inline-end:76px}#duel{grid-template-columns:minmax(0,1.15fr) minmax(0,2.2fr) minmax(0,1.15fr)}#pick footer button{flex:0 0 clamp(170px,18vw,260px)}#pick #grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){#pick footer{position:absolute;inset:auto 0 10px;margin:auto;width:max-content}#pick footer button{min-height:46px;font-size:24px;padding:3px 40px}#pick .tile{aspect-ratio:1.2}#pick .tile img{width:88%;left:6%}#pick .tile b{font-size:13px;line-height:1.25}#pick #grid{gap:6px 5px}#mid{gap:8px}#pick #lv button{min-height:36px;font-size:15px;padding:0}body[data-m=pick] #cog{top:4px;min-height:44px}#pick .cd h3{font-size:25px}#pick .cd p{font-size:12.5px}#pick #stg{padding-bottom:62px;gap:8px}}
+@media(max-aspect-ratio:1/1){#pick #grid{grid-template-columns:repeat(4,minmax(0,1fr))}#pick .tile{aspect-ratio:1.06}#pick .tile b{font-size:15px}#pick .cd p{font-size:12.5px}}
+#pick .cd.off p{min-height:3.4em}#pick .cd.off h3{visibility:hidden;margin-bottom:1.1em;font-size:22px}
+/* الافتتاح: زرّان رئيسيان وصف صغير تحتهما */
+#menu{gap:12px;justify-content:flex-end}
+#menu .mn{display:flex;gap:16px;width:min(760px,94%);justify-content:center}#menu .mn button{flex:1 1 0;width:auto;min-height:74px;font-size:clamp(25px,3vw,38px);line-height:1.05;padding:8px 10px}#menu .mn small{display:block;font:700 15px/1.25 Tajawal}
+#menu .mn .b{box-shadow:0 0 0 2px var(--ink),0 0 26px rgba(50,150,255,.75)}
+#menu .sm{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:min(760px,96%)}#menu .sm button{min-height:46px;font-size:20px;padding:5px 18px;--c1:rgba(37,16,79,.92)}
+@media(max-aspect-ratio:1/1){#menu .mn{flex-direction:column}#menu .sm{display:grid;grid-template-columns:1fr 1fr}#menu .sm button{padding:5px 6px}}
+@media(max-height:480px){#menu .mn button{min-height:58px;font-size:26px}#menu .mn small{font-size:13px}#menu .sm button{min-height:44px;font-size:18px}}
+#cog{display:none}body[data-m=pick] #cog,body[data-m=res] #cog{display:grid}
+/* لوحة الإعدادات */
+#drop h3{font-size:26px;text-align:center;text-shadow:0 0 12px #ff3df0}
+#drop{width:min(440px,calc(100vw - 24px));gap:11px}
+.sld{display:grid;grid-template-columns:5.6em 1fr 2.6em;align-items:center;gap:10px;font:800 16px/1.2 Tajawal}.sld output{text-align:center;direction:ltr}
+.sld input{appearance:none;-webkit-appearance:none;width:100%;height:30px;background:none;margin:0;direction:rtl;touch-action:none}
+.sld input::-webkit-slider-runnable-track{height:9px;border-radius:5px;background:linear-gradient(90deg,#3aa8ff,#ff3f8e);border:1.5px solid #fff}.sld input::-moz-range-track{height:9px;border-radius:5px;background:linear-gradient(90deg,#3aa8ff,#ff3f8e);border:1.5px solid #fff}
+.sld input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid #e6005c}.sld input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #e6005c}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+/* صالة اللاعبين */
+#lobby{padding-top:max(10px,env(safe-area-inset-top));background:rgba(14,4,36,.74);align-items:center;gap:10px}
+#lobby header{display:flex;gap:12px;align-items:center;width:min(980px,100%)}#lobby header h2{flex:1;font-size:clamp(25px,3.6vw,42px);text-shadow:0 0 14px #ff3df0,0 3px 0 #12061f}#lobby header button{min-height:44px;font-size:19px}
+#lbody{flex:1;min-height:0;width:min(980px,100%);display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:14px}
+#lme,#lall{background:linear-gradient(160deg,rgba(74,26,150,.9),rgba(27,12,76,.92) 60%,rgba(15,44,116,.9));border:2px solid #ff5ae6;border-radius:4px;padding:12px;min-height:0;overflow:auto;touch-action:pan-y}
+#lme{display:flex;flex-direction:column;gap:9px}#lme label{font-weight:800}#lme input{font:700 21px Tajawal;width:100%;border:2px solid #b58cff;border-radius:4px;padding:8px 10px;background:#160630;color:#fff;user-select:text;-webkit-user-select:text}
+#lme .av{display:flex;gap:10px;align-items:center}#lme .av img{width:74px;height:82px;object-fit:cover;border:2px solid #fff;border-radius:4px;background:linear-gradient(170deg,#ff3f8e,#5c0040)}#lme .av button{flex:1;min-height:44px;font-size:18px;padding:4px 8px}
+#lme button{min-height:48px;font-size:20px;padding:5px 10px}#lst{font-weight:700;margin:0;min-height:1.5em}
+#lall{display:flex;flex-direction:column;gap:8px}
+.pl{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:11px;align-items:center;background:rgba(14,4,34,.62);border:1.5px solid rgba(255,255,255,.28);border-radius:4px;padding:6px 10px 6px 12px}.pl img{width:52px;height:56px;object-fit:cover;border-radius:3px;background:linear-gradient(170deg,#3aa8ff,#082a78)}
+.pl b{display:block;font:400 23px/1.2 Lalezar;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl small{display:block;font:700 14px/1.35 Tajawal;color:#ffc9f4}.pl button{min-height:44px;font-size:19px;padding:4px 18px}
+.pl.me{border-color:#a8f03a}.pl.bz{opacity:.72}#lemp{margin:auto;text-align:center;font-weight:700;line-height:1.7;padding:10px}
+#inv{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(12,3,30,.7);padding:16px}#inv[hidden]{display:none}#inv .card{width:min(430px,100%);text-align:center;gap:14px}#inv img{width:120px;height:132px;object-fit:cover;margin:auto;border:3px solid #fff;border-radius:5px;background:linear-gradient(170deg,#ff3f8e,#5c0040)}
+@media(max-aspect-ratio:1/1){#lbody{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}}
+@media(max-height:480px){#lme{gap:6px;padding:8px 10px}#lme .av img{width:52px;height:58px}#lme input{padding:4px 8px;font-size:19px}#lme button{min-height:44px;font-size:18px}#lobby{gap:6px}}
+@media(min-aspect-ratio:1/1){#load{align-items:center}#load>*{margin-inline-start:0;width:min(420px,46vw)}}
+#go{font-size:34px;min-height:62px}
+/* الافتتاح مثل الصورة: لوحة بدء مضيئة وشريط قائمة واحد */
+#go{background:linear-gradient(90deg,rgba(60,12,90,0),rgba(60,12,90,.88) 22%,rgba(60,12,90,.88) 78%,rgba(60,12,90,0))!important;border:0;border-block:2.5px solid #d86bff;border-radius:0;transform:none;box-shadow:0 0 26px rgba(216,107,255,.55);width:min(640px,86vw)!important;font-size:38px;line-height:1.05;text-shadow:0 0 14px #ff4ae0}#go:focus-visible{outline:0}#go>*{transform:none}#go small{display:block;font:800 17px/1.3 Tajawal;letter-spacing:.12em;color:#5fe0ff}
+#menu{gap:10px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.bar5{display:flex;width:min(1000px,96%);background:linear-gradient(90deg,rgba(14,58,96,.92),rgba(70,18,110,.94));border:2.5px solid;border-image:linear-gradient(90deg,#38d6ff,#e05aff) 1;transform:skewX(-12deg);box-shadow:0 0 24px rgba(200,90,255,.5)}
+.bar5 button{flex:1 1 auto;min-height:60px;padding:6px 10px;font-size:clamp(19px,2.5vw,32px);white-space:nowrap;background:none;border:0;border-radius:0;box-shadow:none;transform:none;border-inline-start:1.5px solid rgba(255,255,255,.22)}.bar5 button:first-child{border:0}.bar5 button>*{transform:skewX(12deg)}.bar5 button:active{background:rgba(255,255,255,.22)}
+.bar5 .on5{background:linear-gradient(180deg,rgba(40,220,120,.55),rgba(10,120,80,.6))}
+#onl{font:800 17px/1.3 Tajawal;background:rgba(14,4,36,.8);border-radius:20px;padding:5px 16px;display:flex;align-items:center;gap:8px}#onl::before,.pl i{content:'';width:11px;height:11px;border-radius:50%;background:#8b8399;flex:none}#onl.on::before,.pl i.on{background:#46f07c;box-shadow:0 0 9px #46f07c}.pl i{display:inline-block;margin-inline-end:6px;vertical-align:-1px}.pl i.bz{background:#ffc93a}
+@media(max-aspect-ratio:1/1){.bar5{flex-direction:column;transform:none;width:88%}.bar5 button>*{transform:none}.bar5 button{border:0;border-top:1.5px solid rgba(255,255,255,.2);min-height:56px;font-size:26px}}
+@media(max-height:480px){.bar5 button{min-height:52px}#onl{font-size:15px;padding:3px 13px}#go{font-size:32px}}
+.xb{--c1:#7a1030}.fx{position:fixed;z-index:6;top:max(12px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left))}div.fx{top:calc(max(12px,env(safe-area-inset-top)) + 56px);flex-direction:column;display:flex;gap:10px;direction:ltr}.fx button,button.fx{min-height:46px;padding:4px 16px;font-size:20px;display:flex;align-items:center;gap:7px;direction:rtl;width:auto;flex:none}.fx svg,.nv svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#ctl .nv{position:absolute;top:calc(env(safe-area-inset-top) + var(--ptn,var(--pt,0px)));left:50%;width:44px;min-height:44px;padding:0;pointer-events:auto;background:none;border:0;box-shadow:none;color:#fff;display:grid;place-items:center;transform:none}#ctl .nv svg{width:27px;height:27px;padding:4px;border-radius:50%;background:rgba(18,6,31,.72);box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}#nvB{margin-left:-74px}#nvX{margin-left:30px}
+div.fx button{padding:4px 10px;font-size:18px}#ask{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(8,2,20,.66)}#ask[hidden]{display:none}#ask .card{width:min(420px,90vw);padding:18px;text-align:center}#ask h2{margin:0 0 4px;font-size:32px}#ask p{margin:0 0 14px;font-size:18px}#ask .row{display:flex;gap:12px;justify-content:center}#ask button{flex:1;min-height:52px;font-size:22px}
+#mfi{position:fixed;border:0;background:#140830;transform-origin:0 0}body.shell>:not(#mfi){display:none!important}
+#bri{position:fixed;inset:0;z-index:6;pointer-events:none;background:#000;opacity:0}
+</style>
+<div id="bri"></div><div id="ctl"><button id="pz" aria-label="إيقاف مؤقت"></button><button class="nv" id="nvB" data-nback aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="nv" id="nvX" data-exit aria-label="خروج من اللعبة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+
+<script src="js/link.js"></script>
+<script>
+// على الهاتف تُعرض اللعبة داخل إطار بالعرض دائمًا، حتى لو كان الهاتف بالطول
+(function(){var L=['roster', 'poses', 'styles', 'sounds', 'audio', 'sim', 'gfx', 'net', 'game', 'lobby'],inn=false;try{inn=!!(window.frameElement&&window.frameElement.id==='mfi');}catch(e){}
+window.R3Mod=null;function own(){document.body.classList.remove('shell');var i=0;(function n(){if(i>=L.length)return;var s=document.createElement('script');s.src='js/'+L[i++]+'.js';s.onload=s.onerror=n;document.body.appendChild(s);})();}
+if(inn||!matchMedia('(pointer:coarse)').matches||/noshell/.test(location.hash)){own();return;}
+var f,done=false,t;function fit(){var w=innerWidth,h=innerHeight,p=h>w,s=f.style;s.left=p?w+'px':'0';s.top='0';s.width=(p?h:w)+'px';s.height=(p?w:h)+'px';s.transform=p?'rotate(90deg)':'none';}
+function fail(){if(done)return;done=true;removeEventListener('resize',fit);if(f)f.remove();own();}
+window.mfOK=function(){done=true;clearTimeout(t);};
+try{var head='',i,q=document.querySelectorAll('style,link[rel=stylesheet],script[type=importmap]');for(i=0;i<q.length;i++)head+=q[i].outerHTML;var b='';for(i=0;i<document.body.children.length;i++){var e=document.body.children[i];if(e.tagName!=='SCRIPT'&&e.tagName!=='STYLE')b+=e.outerHTML;}
+f=document.createElement('iframe');f.id='mfi';f.title='Majlis Fighter';f.allow='fullscreen; autoplay; gamepad';f.setAttribute('allowfullscreen','');document.body.appendChild(f);document.body.classList.add('shell');fit();addEventListener('resize',fit);
+var d=f.contentDocument,cw=f.contentWindow;d.open();d.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="'+document.baseURI.split('#')[0].replace(/"/g,'%22')+'"><meta name="viewport" content="width=device-width,initial-scale=1">'+head+'</head><body data-m="load">'+b+'</body></html>');d.close();
+try{Object.defineProperty(cw,'claude',{configurable:true,get:function(){return window.claude;}});}catch(e){}
+cw.R3Mod=null;var k=0;(function n(){if(k>=L.length)return;var s=d.createElement('script');s.src='js/'+L[k++]+'.js';s.onload=n;s.onerror=fail;d.body.appendChild(s);})();cw.addEventListener('pointerdown',function(){cw.focus();},{passive:true});t=setTimeout(fail,20000);}catch(e){fail();}
+})();
+</script>
+</body>
+</html>

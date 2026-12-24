@@ -1,4 +1,4 @@
-<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>nettest</title><pre id="o">wait</pre><script src="js/sign.js"></script><script src="js/link.js"></script><script>
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>nettest</title><pre id="o">wait</pre><script src="js/sign.js?v=4"></script><script src="js/link.js?v=4"></script><script>
 (async()=>{const L=[],say=x=>{L.push(x);o.textContent=L.join('\n');};try{const r=await claude.use('room'),z=Math.random().toString(36).slice(2,8);
 let t0=performance.now();const [c,d]=await Promise.all([r.join('mf-lobby'),r.join('mf-lobby')]);say('lobby joined '+Math.round(performance.now()-t0)+'ms');c.presence({n:'diag'});d.onPeers(()=>{});let t1=performance.now();await new Promise(s=>{d.onPeers(e=>e.peers.some(p=>p.presence&&p.presence.n==='diag')&&s());setTimeout(s,12000)});say('lobby sees other after '+Math.round(performance.now()-t1)+'ms');c.leave();d.leave();
 const [a,b]=await Promise.all([r.join('d'+z),r.join('d'+z)]);let n=0,sent={},lat=[];

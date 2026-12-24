@@ -56,8 +56,8 @@ const ROSTER = [
   w:{t:1.08,e:1.12,j:1.04,c:.92,u:1.02,l:.98}, ey:{type:'hood',w:16,h:9.5,y:1,col:'#8fa3a8'}, bw:{t:4.4,arch:8,ang:7}, nz:{l:1.1,w:1.08,type:'straight'}, mt:{w:.9,f:1.1,col:'#cc6a5e'}, beard:'soul', ms:'droop',
   b:{sh:1.1,ch:1.12,wa:1.12,be:16,ar:1.14,th:1.08,nk:1.16,hd:1.08,hn:1.08}, bulk:1.1, tall:.97, pow:1.05, spd:1, main:'#1f2023', inner:'#dfe34a', legs:'#33363d', shoe:'#e9e9e4', wrap:'#f5f5f0', proj:'rice',
   intro:'الغدا جاهز… وانت الإيدام!', supLine:'ملعقة عيش! بالهنا والعافية!', win:'الغدا خلص… وانت كنت الإيدام!', lose:'احترق العيش!'},
- {id:'jaber', en:'Bu Jaber', name:'بو جابر', sup:'خنقة الإحرام', color:'#1fa58a', bulk:1.26, tall:.99, pow:1.12, spd:.9, proj:'dove',
-  intro:'جرّب زندي… لو فيك حيل!', supLine:'سلّم على زندي!', win:'الزند ما يكذب يا خوي.', lose:'آخ… زندي تعب!'},
+ {id:'jaber', en:'Bu Jaber', name:'بو جابر', sup:'ضربة الشاورما', color:'#1fa58a', bulk:1.26, tall:.99, pow:1.12, spd:.9, proj:'dove',
+  intro:'جرّب زندي… لو فيك حيل!', supLine:'خذ لك شاورما على الطاير!', win:'الشاورما ما تكذب يا خوي.', lose:'آخ… زندي تعب!'},
  {id:'muq', en:'Al-Muqamba', name:'المقمبع', sup:'ركلة حوافر الخيل', color:'#4a55c8', bulk:.76, tall:1.04, pow:.96, spd:1.14, proj:'shoe',
   intro:'اسمع… هذي خيلي جايّة!', supLine:'يا الخيل… فزعتكم!', win:'اللي وراه خيل ما يخسر.', lose:'الخيل راحت وخلّتني!'},
 ];

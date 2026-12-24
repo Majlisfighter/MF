@@ -63,4 +63,16 @@ const ROSTER = [
 ];
 const STAGES = [
  {id:'majlis', name:'المجلس'}, {id:'hall', name:'صالة الأعراس'},
- {id:'street', name:'شارع الچاي'}, {id:'pitch', name:'ملعب الفريج'}];
+ {id:'street', name:'شارع الچاي'}, {id:'pitch', name:'ملعب الفريج'},
+ // ساحات مقفلة: lv = المستوى الذي تنفتح عنده، mu = موسيقاها
+ {id:'tent', name:'خيمة الأعراس', lv:2, mu:'hall'}, {id:'qalat', name:'قلعة البحرين', lv:3, mu:'majlis'},
+ {id:'muharraq', name:'ليالي المحرق', lv:4, mu:'street'}, {id:'avenues', name:'الأفنيوز', lv:5, mu:'pitch'},
+ {id:'bab', name:'باب البحرين', lv:6, mu:'street'}, {id:'ritz', name:'شاطئ الريتز كارلتون', lv:7, mu:'pitch'},
+ {id:'riffa', name:'برج ساعة الرفاع', lv:8, mu:'street'}];
+/* ---- مستوى اللاعب: كل فوز نقطة، والأوسمة نقاط إضافية، وكل مستوى يفتح ساحة ---- */
+const NST=STAGES.length, WINS=[0,2,5,9,14,20,27,35];
+const PL={w:0,ow:0,cs:0,bs:0,mx:0,pa:0,hp:0,bt:0,ch:0,fs:[],m:{}};
+try{ const o=JSON.parse(localStorage.mfx||'null'); if(o){ for(const k in PL) if(typeof PL[k]==='number') PL[k]=Math.max(0,Math.min(1e6,o[k]|0)); if(Array.isArray(o.fs)) PL.fs=o.fs.filter(x=>ROSTER.some(r=>r.id===x)); if(o.m&&typeof o.m==='object') PL.m=o.m; } else { PL.ow=PL.w=JSON.parse(localStorage.mfl||'{}').w|0; } }catch(e){}
+const plSave=()=>{ try{ localStorage.mfx=JSON.stringify(PL); }catch(e){} };
+const lvOf=x=>{ let l=1; while(l<WINS.length&&x>=WINS[l]) l++; return l; }, plv=()=>typeof plPts==='function'?lvOf(plPts()):1, stOpen=i=>!!STAGES[i]&&plv()>=(STAGES[i].lv||1), stOpenL=()=>STAGES.map((_,i)=>i).filter(stOpen);
+const arN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);

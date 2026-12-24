@@ -6,7 +6,18 @@ const puff=(()=>{let t;return()=>t||(t=(()=>{const c=cv(96,96),g=c.getContext('2
 const add=(c,s,x,y,z,o=1,tx=soft(),bl=THREE.AdditiveBlending)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,color:c,transparent:true,opacity:o,depthWrite:false,blending:bl,toneMapped:false}));m.scale.setScalar(s);m.position.set(x,y,z);return m;};
 // يقرّب عنصرًا بعيدًا إلى أمام جدار الخلفية مع بقائه في مكانه على الشاشة
 const pull=(x,y,z,zb)=>{const s=(D-zb)/(D-z);return [x*s,CY+(y-CY)*s,zb,s];};
+// موضع نقطة من صورة الساحة (2576×1449 بعد القص) على الجدار الخلفي
+const PX=(x,y,top)=>{const Z=-4.28,s=(D-Z)/D,a=x/2576*9.5-4.75,b=4.35-(y-top)/1341*4.95;return [a*s,CY+(b-CY)*s,Z];};
 export class Live{
+ lamps(L,top,c='#ffd08a',s=.9){for(const [x,y,k=1] of L){const [X,Y,Z]=PX(x,y,top);this.glint(X,Y,Z,s*k,c,.8);}}
+ sea(x0,x1,y0,y1,top,n=26){for(let i=0;i<n;i++){const p=PX(x0+Math.random()*(x1-x0),y0+Math.random()*(y1-y0),top),m=add('#ffffff',.16,...p,0),f=Math.random()*9,q=1+Math.random()*1.6;m.scale.set(.42,.05,1);this.g.add(m);this.u.push(t=>{m.material.opacity=Math.max(0,Math.sin(t*q+f))*.55*this.dim;});}}
+ riffa(){this.birds();this.lamps([[565,487,1.5],[2085,545,1.5],[660,765],[1772,752],[1230,612,.8],[1348,612,.8],[1288,980,2.2]],40);for(let i=0;i<14;i++)this.mote('#ffcf90',6,3,-2.4);}
+ bab(){this.birds();this.lamps([[627,700],[1946,700],[2378,855,.8],[2438,870,.8],[2535,850,.8]],40,'#ffdf9a',.7);this.fall(26,['#e2574c','#f2c14e','#3d8fb0','#f6efe0'],11,5.2,[-3.6,-.9],.055);}
+ tent(){this.lamps([[675,335,2.4],[1288,330,3],[1903,335,2.4],[858,480,1.5],[1718,480,1.5],[1288,700,2.4]],60,'#ffce86',.8);this.fall(60,['#fff4ee','#f3cfc9','#e9a9a4','#ffe9d6'],11,5.2,[-3.9,-.9],.06);for(let i=0;i<20;i++)this.mote('#ffd79a',6,3.6,-2.4);}
+ avenues(){this.birds();this.sea(1560,2560,745,830,30);}
+ muharraq(){this.lamps([[55,598],[328,625],[528,650],[1003,662],[1143,695],[1555,670],[1888,675],[2002,598],[2188,688],[2430,650],[2446,480,1.2],[272,318]],40,'#ffc870',.8);this.fall(46,['#ff6a5a','#ffd23a','#3ab4d8','#6ad07a','#ff8ac4'],11,5.2,[-3.9,-.9],.055);for(let i=0;i<16;i++)this.mote('#ffd79a',6,3.4,-2.4);}
+ ritz(){this.birds();this.sea(1200,2500,745,890,30,34);}
+ qalat(){this.birds();this.sea(1560,2160,725,800,30,16);for(let i=0;i<14;i++)this.mote('#f0dcb0',6,2.4,-2.2);}
  constructor(id){this.id=id;id='-';this.g=new THREE.Group();this.u=[];this.fx=[];(this[id]||(()=>{})).call(this);}
  steam(x,y,z,s=.5,n=4,c='#fff6ea'){for(let i=0;i<n;i++){const p=add(c,.1,x,y,z,0,puff(),THREE.NormalBlending);this.g.add(p);this.u.push(t=>{const k=((t*.35+i/n)%1);p.position.set(x+Math.sin(t*1.3+i*2)*.05*k*2*s,y+k*.75*s,z);p.scale.setScalar((.14+k*.55)*s);p.material.opacity=.55*Math.sin(k*Math.PI)*this.dim;p.material.rotation=t*.3+i;});}}
  glint(x,y,z,s,c,sp=1){const p=add(c,s,x,y,z,.5),f=Math.random()*9;this.g.add(p);this.u.push(t=>{p.material.opacity=(.30+.22*Math.sin(t*3*sp+f)+.16*Math.sin(t*11*sp+f*3))*this.dim;});return p;}
@@ -21,7 +32,7 @@ export class Live{
  mote(c,w,h,z){const p=add(c,.028,0,0,z,.4),a=Math.random()*99,b=Math.random()*99;this.g.add(p);this.u.push(t=>{p.position.set(Math.sin(t*.07+a)*w,.3+(Math.sin(t*.11+b)*.5+.5)*h,z+Math.sin(t*.13+a)*1.2);p.material.opacity=(.18+.18*Math.sin(t*1.1+b))*this.dim;});}
  hall(){const Z=-2.6;for(const x of[-4.4,0,4.4]){for(const[R,y,k]of[[.75,4.88,8],[.48,5.15,5]])for(let i=0;i<k;i++){const a=i*6.283/k+.2;this.glint(x+Math.cos(a)*R,y,Z+Math.sin(a)*R,.34,'#ffd08a',.9+i%3*.3);}this.glint(x,4.7,Z,2.6,'#ffc070',.3);}this.fall(70,['#fff4ee','#f3cfc9','#e9a9a4','#ffe9d6'],11,5.2,[-5.2,-.9],.062);for(const x of[-4.9,4.9])this.steam(x-.25,.90,-3.36,.5,4);this.steam(-.25,.90,-4.56,.5,4);for(let i=0;i<22;i++)this.mote('#ffd79a',6,3.6,-2.4);}
  // طيور تعبر السماء
- birds(){const S=new THREE.Shape();S.moveTo(0,0);S.quadraticCurveTo(.10,.07,.22,.03);S.quadraticCurveTo(.10,.02,0,-.035);S.quadraticCurveTo(-.10,.02,-.22,.03);S.quadraticCurveTo(-.10,.07,0,0);const g=new THREE.ShapeGeometry(S,8),m=new THREE.MeshBasicMaterial({color:'#24324a',side:THREE.DoubleSide});const zb=this.id==='street'?-4.9:-11.2,k=(6.7-zb)/6.7;for(let i=0;i<7;i++){const b=new THREE.Mesh(g,m),f=Math.random()*9,y=(this.id==='street'?2.55:2.35)+Math.random()*.35,sp=.28+Math.random()*.12;this.g.add(b);this.u.push(t=>{const x=((t*sp+i*.55+(i>3?5:0))%13-6.5);b.position.set(x*k,1.3+(y-1.3+Math.sin(t*.7+f)*.05)*k,zb);b.scale.set(k*.45,k*.45*(.25+1.1*Math.sin(t*9+f)),1);});}}
+ birds(){const S=new THREE.Shape();S.moveTo(0,0);S.quadraticCurveTo(.10,.07,.22,.03);S.quadraticCurveTo(.10,.02,0,-.035);S.quadraticCurveTo(-.10,.02,-.22,.03);S.quadraticCurveTo(-.10,.07,0,0);const g=new THREE.ShapeGeometry(S,8),m=new THREE.MeshBasicMaterial({color:'#24324a',side:THREE.DoubleSide});const zb=this.id==='street'?-4.9:this.id==='pitch'?-11.2:-4.28,k=(6.7-zb)/6.7;for(let i=0;i<7;i++){const b=new THREE.Mesh(g,m),f=Math.random()*9,y=(this.id==='street'?2.55:2.35)+Math.random()*.35,sp=.28+Math.random()*.12;this.g.add(b);this.u.push(t=>{const x=((t*sp+i*.55+(i>3?5:0))%13-6.5);b.position.set(x*k,1.3+(y-1.3+Math.sin(t*.7+f)*.05)*k,zb);b.scale.set(k*.45,k*.45*(.25+1.1*Math.sin(t*9+f)),1);});}}
  street(){for(let i=0;i<4;i++)for(const k of[0,2])this.steam(-5.7+i*3.8-.95+k*.5+.22,1.56,-4.92,.75,4);
   this.birds();
   // سيارة تمر في الشارع خلف المقاتلين

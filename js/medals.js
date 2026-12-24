@@ -21,8 +21,8 @@ function winDone(won,d){ const l0=plv(); if(won){ PL.w++; PL.cs++; PL.bs=Math.ma
   const N=mdCheck(),l1=plv(); return {N,up:l1>l0?l1:0,l0}; }
 let mdQ=[]; const mdNext=()=>{ const m=mdQ.shift(),e=$('mdpop'); if(!m||MODE!=='res'){ mdQ=[]; e.hidden=true; return; } e.querySelector('img').src=mdImg(m); e.querySelector('h2').textContent=m.n; e.querySelector('p').textContent=m.g; e.querySelector('b').textContent='+'+ptTx(m.p); e.hidden=false; const k=e.firstElementChild; k.style.animation='none'; void k.offsetWidth; k.style.animation=''; sfx('shine'); buzz([60,50,90]); clearTimeout(mdNext.t); mdNext.t=setTimeout(mdNext,3000); };
 function mdShow(N){ if(N.length) setTimeout(()=>{ if(MODE==='res'){ mdQ=[...N]; mdNext(); } },1000); }
-function mdDraw(){ const n=plv(),x=STAGES.find(s=>s.lv===n+1),p=plPts(),a=WINS[n-1],b=WINS[n]??a; $('mdLv').textContent='المستوى '+arN(n); $('mdNx').textContent=x?'باقي '+ptTx(b-p)+' وتنفتح '+x.name:'كل الساحات مفتوحة'; $('mdBar').firstElementChild.style.width=(x?Math.max(4,(p-a)/(b-a)*100):100)+'%';
+function mdDraw(){ const n=plv(),x=STAGES.find(s=>s.lv===n+1),p=plPts(),a=WINS[n-1],b=WINS[n]??a; $('mdAv').src=`p/${ROSTER[LB.av].id}.webp`; $('mdNm').textContent=lbNm(); $('mdPt').textContent='النقاط '+arN(p)+' • الفوز '+arN(PL.w)+' • الأوسمة '+arN(MEDALS.filter(mdOk).length)+' من '+arN(MEDALS.length); $('mdLv').textContent='المستوى '+arN(n); $('mdNx').textContent=x?'باقي '+ptTx(b-p)+' وتنفتح '+x.name:'كل الساحات مفتوحة'; $('mdBar').firstElementChild.style.width=(x?Math.max(4,(p-a)/(b-a)*100):100)+'%';
   $('mdGrid').replaceChildren(...MEDALS.map(m=>{ const d=document.createElement('div'),i=new Image(),t=document.createElement('div'),h=document.createElement('b'),g=document.createElement('p'),s=document.createElement('small'),ok=mdOk(m),[c,z]=m.c(); d.className='md'+(ok?' ok':''); i.alt='';i.src=mdImg(m); h.textContent=m.n; g.textContent=m.g; s.textContent=ok?'حصلت عليه  +'+ptTx(m.p):(z>1?arN(Math.min(c,z))+' من '+arN(z)+' • ':'')+'الجائزة '+ptTx(m.p); t.append(h,g,s); d.append(i,t); return d; })); }
 function mdOpen(){ mdDraw(); show('medals'); }
-$('mdpop').onclick=mdNext; $('plv').onclick=()=>{ sfx('ok'); mdOpen(); };
-mdCheck(); lvShow();
+$('mdpop').onclick=mdNext;
+mdCheck();

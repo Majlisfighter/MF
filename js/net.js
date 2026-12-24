@@ -3,7 +3,7 @@ const NET={room:null,host:false,on:false,other:null,mine:{},theirs:{},D:7,n:0,la
 async function netRoom(){ if(!window.claude||!claude.use) return null; return Promise.race([claude.use('room'),new Promise(r=>setTimeout(()=>r(null),12000))]).catch(()=>null); }
 async function netJoin(code,host,ui){ const base=await netRoom(); if(!base){ ui('تعذّر الاتصال. تأكد من الإنترنت وجرّب مرة ثانية.',1); return false; }
   try{ NET.room=await base.join('mf-'+code); }catch(e){ ui('ما قدرنا ندخل الغرفة. جرّب مرة ثانية.',1); return false; }
-  NET.code=code;NET.vw=0;NET.host=host;NET.on=true;NET.other=null;NET.started=false;NET.match=0;NET.data={}; netSend({role:host?'h':'g',nm:lbNm(),vw:0,ch:null,st:null,go:null,rm:0,i:null});
+  NET.code=code;NET.vw=0;NET.host=host;NET.on=true;NET.other=null;NET.started=false;NET.match=0;NET.data={}; netSend({role:host?'h':'g',nm:lbNm(),vw:0,ch:null,mv:mvN(),st:null,go:null,rm:0,i:null});
   NET.unsub.push(NET.room.onPeers(ch=>{ const want=host?'g':'h'; let p=NET.other&&ch.peers.find(q=>q.peer===NET.other); if(!p&&!NET.other){ p=ch.peers.find(q=>!q.sameTab&&q.presence&&q.presence.role===want); if(p){NET.other=p.peer;NET.last=performance.now();netEvent('peer');} }
     if(NET.other&&ch.left.some(q=>q.peer===NET.other)){ NET.other=null; netEvent('left'); return; } if(p&&ch.updated.concat(ch.joined).includes(p)||p&&!NET.data.seen){ NET.data=Object.assign({seen:1},p.presence); NET.last=performance.now(); netData(NET.data); } }));
   return true; }

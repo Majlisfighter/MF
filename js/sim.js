@@ -9,8 +9,8 @@ const ATK={ // s:تحضير a:فعّال r:رجوع — hb:[من x، إلى x، 
   fb:{s:15,a:2,r:24,d:0,st:0,ps:0,hb:null,w:'fbW',p:'fb'}, up:{s:4,a:18,r:26,d:92,st:24,ps:7,hb:[0,178,-460,-150],w:'cuW',p:'cu',kd:1,hv:1}};
 let S=null; let onFx=()=>{};                      // onFx يستقبل المؤثرات فقط، ولا يغيّر الحالة
 const cl=(v,a,b)=>v<a?a:v>b?b:v, ez=(t,a,b)=>cl((t-a)/(b-a),0,1);
-function newF(c,i){ return {c,i,x:WW/2+(i?170:-170),y:0,vx:0,vy:0,dir:i?-1:1,hp:HPMAX,red:HPMAX,m:0,st:'idle',t:0,atk:null,hit:0,wins:0,combo:0,cT:0,cD:0,buf:0,bT:0,hist:[],prev:0,hs:1,vis:1,ai:null,inv:0,tapT:-99,tapD:0,df:0,bh:0,gd:0}; }
-function newMatch(ca,cb,seed,rounds=2,secs=ROUND_SEC){ S={f:[newF(ca,0),newF(cb,1)],pr:[],n:0,seed:seed|0,round:1,need:rounds,secs,phase:'intro',pt:0,time:secs*60,freeze:0,sup:null,slow:0,win:-1,noP:0,st:[0,1].map(()=>({hits:0,max:0,dmg:0,par:0,cnt:0}))}; return S; }
+function newF(c,i){ return {c,i,x:WW/2+(i?170:-170),y:0,vx:0,vy:0,dir:i?-1:1,hp:HPMAX,red:HPMAX,m:0,st:'idle',t:0,atk:null,hit:0,wins:0,combo:0,cT:0,cD:0,buf:0,bT:0,hist:[],prev:0,hs:1,vis:1,ai:null,inv:0,mv:0,ax:0,tapT:-99,tapD:0,df:0,bh:0,gd:0}; }
+function newMatch(ca,cb,seed,rounds=2,secs=ROUND_SEC){ S={f:[newF(ca,0),newF(cb,1)],pr:[],n:0,seed:seed|0,round:1,need:rounds,secs,phase:'intro',pt:0,time:secs*60,freeze:0,sup:null,slow:0,win:-1,noP:0,st:[0,1].map(()=>({hits:0,max:0,dmg:0,par:0,cnt:0,sup:0,esc:0,mv:0}))}; return S; }
 function rnd(){ S.seed=(Math.imul(S.seed,1664525)+1013904223)|0; return (S.seed>>>0)/4294967296; }
 function resetRound(){ for(const f of S.f){ Object.assign(f,{x:WW/2+(f.i?170:-170),y:0,vx:0,vy:0,dir:f.i?-1:1,hp:HPMAX,red:HPMAX,st:'idle',t:0,atk:null,combo:0,cT:0,buf:0,hs:1,vis:1,inv:0,df:0,bh:0,gd:0}); } S.pr=[];S.sup=null;S.time=S.secs*60;S.phase='intro';S.pt=0;S.win=-1; }
 const setSt=(f,s)=>{f.st=s;f.t=0;}; const grounded=f=>f.y>=0; const free=f=>['idle','walk','crouch'].includes(f.st);
@@ -29,6 +29,7 @@ function control(f,o,inp){
   // ضغطتان سريعتان = اندفاع للأمام أو قفزة للخلف
   const tp=press&(F|Bk); if(tp&&!(inp&(K.D|K.U))){ const D=tp&F?1:-1; if(free(f)&&grounded(f)&&f.tapD===D&&S.n-f.tapT<15){ setSt(f,'dash'); f.df=D; f.vx=(D>0?18:-17)*(f.c.spd*.4+.6)*f.dir; if(D<0) f.inv=7; f.tapT=-99; onFx('dash',f,D); return; } f.tapT=S.n; f.tapD=D; }
   const b=f.buf, can0=free(f), can=can0||(f.st==='dash'&&f.df>0&&f.t>4), cancel=f.st==='atk'&&f.hit===1&&!ATK[f.atk].air&&f.atk!=='fb'&&f.atk!=='up';
+  if((b&(K.SU|K.SX))&&f.mv&&!S.sup&&(can||cancel||f.st==='jump')){ const v=mvPick(f,inp); if(v){ f.buf=0; f.m-=MVC[v-3]; startSuper(f,o,v); return; } }
   if((b&K.SU)&&f.m>=MMAX&&(can||cancel)&&!S.sup){ f.buf=0; f.m=0; startSuper(f,o,1); return; }
   if((b&K.SX)&&f.m>=M2&&(can||cancel)&&!S.sup){ f.buf=0; f.m-=M2; startSuper(f,o,2); return; }
   if((can||cancel)&&grounded(f)){
@@ -76,10 +77,10 @@ function hitTest(a,d){ if(a.st!=='atk'&&a.st!=='jatk') return; const A=ATK[a.atk
   a.hit=1; const hx=a.dir>0?Math.min(R,d.x+12):Math.max(L,d.x-12); strike(a,d,A,hx-a.dir*14,cl((T+B)/2,d.y-h+40,d.y-24)); }
 
 /* ============ الضربات الخارقة ============ */
-function startSuper(a,o,v=1){ a.vx=0; a.y=0; a.vy=0; setSt(a,'super'); a.dir=o.x>=a.x?1:-1; S.pr=[]; S.sup={i:a.i,v,cine:v===2?44:66,t:0,hits:0,blk:false,miss:0,x0:a.x,lx:o.x}; S.freeze=0; onFx('super',a); }
+function startSuper(a,o,v=1){ const y0=v===5?a.y:0; S.st[a.i].sup++; if(v>2) S.st[a.i].mv|=1<<(v-3); a.vx=0; a.y=y0; a.vy=0; setSt(a,'super'); a.dir=o.x>=a.x?1:-1; S.pr=[]; S.sup={i:a.i,v,cine:v===1||v===6?66:44,t:0,hits:0,blk:false,miss:0,x0:a.x,lx:o.x,y0}; S.freeze=0; onFx('super',a); }
 // مدى كل خارقة بوحدات اللعبة: الرجوع للخلف أبعد من هذا قبل وصول الضربة = نجاة
 const REACH={ras:430,khashm:400,lawyer:390,eyes:450,sambas:420,zalfan:410,aiban:430,sajjari:440,stayer:400,jason:440,banoosh:440,taweel:440,rayyes:390,jaber:420,muq:440};
-function whiff(a,d){ const u=S.sup; if(!u.miss){ u.miss=1; onFx('whiff',d,a); meter2(d,140); } }
+function whiff(a,d){ const u=S.sup; if(!u.miss){ u.miss=1; S.st[d.i].esc++; onFx('whiff',d,a); meter2(d,140); } }
 const meter2=(f,v)=>{f.m=Math.min(MMAX,f.m+v);};
 function supHit(a,d,dmg,o={}){ const u=S.sup; if(u.miss) return; if(u.hits===0&&(Math.abs(d.x-a.x)>(o.reach??(u.v===2?9999:REACH[a.c.id]))||d.y<(o.air??-9999)||d.st==='lie'||d.st==='getup')){ whiff(a,d); return; } if(u.hits===0) u.blk=canBlock(d,null)&&!o.ub; u.hits++; const y=o.y??-230, x=d.x+(o.dx||0);
   if(u.blk){ d.hp=Math.max(1,d.hp-Math.round(dmg*.28)); if(d.hp<1)d.hp=1; setSt(d,'block'); d.bs=18; d.vx=a.dir*(o.last?8:2); S.freeze=4; onFx('block',d,x,y); return; }
@@ -119,8 +120,8 @@ function special(t,a,d,u,q){ const m=M2_[q.k],T=m.T,t0=T[0],n=T.length,L=T[n-1],
   if(u.miss&&q.k==='fly') a.y=Math.min(0,a.y+26); if(t>L+24) a.y=0; return t>L+24; }
 // منطقة الخطر التي تُرسم على الأرض ليعرف الخصم أين يهرب
 
-function dangerOf(u){ const a=S.f[u.i],d=S.f[1-u.i]; if(u.hits||u.miss) return null; if(u.v===2){ const m=M2_[S2[a.c.id].k]; return {x:u.x0,l:m.R+m.g}; } if(a.c.id==='aiban') return {x:u.x0,l:565}; return {x:u.x0,l:a.c.id==='ras'?480:REACH[a.c.id]}; }
-const runSup=(u,a,d)=>u.v===2?special(u.t,a,d,u,S2[a.c.id]):SUP[a.c.id](u.t,a,d,u);
+function dangerOf(u){ const a=S.f[u.i],d=S.f[1-u.i]; if(u.hits||u.miss) return null; if(u.v>2) return mvDanger(u); if(u.v===2){ const m=M2_[S2[a.c.id].k]; return {x:u.x0,l:m.R+m.g}; } if(a.c.id==='aiban') return {x:u.x0,l:565}; return {x:u.x0,l:a.c.id==='ras'?480:REACH[a.c.id]}; }
+const runSup=(u,a,d)=>u.v>2?mvRun(u.t,a,d,u):u.v===2?special(u.t,a,d,u,S2[a.c.id]):SUP[a.c.id](u.t,a,d,u);
 function superPose2(id,t){ const T=M2_[S2[id].k].T; return t<12?'crouch':t>T[T.length-1]+12?'idle':'hp'; }
 function superPose(id,t,v){ if(v===2) return superPose2(id,t); const q=(a,b)=>t>=a&&t<b; switch(id){
   case'ras':return t<38?'buttW':t<74?'butt':'idle'; case'khashm':return t<42?'buttW':t<56?'charge':t<72?'buttW':t<94?'charge':'idle';
@@ -165,10 +166,12 @@ function aiInput(f,o,lv){ const L=LEVELS[lv]; const a=f.ai=f.ai||{t:0,h:0,b:0,g:
   if(a.ds>0){ a.ds--; const D=a.dd>0?F:Bk; return a.ds===3||a.ds===2?0:D; } // اندفاع ذكي
   if(free(f)&&a.t<=1&&rnd()<L.agg*.16){ if(g>300&&g<620){ a.ds=6; a.dd=1; } else if(g<225&&o.st==='atk'&&rnd()<L.blk){ a.ds=6; a.dd=-1; } }
   if(--a.t<=0){ a.t=(L.think*(.6+rnd()*.9))|0; a.h=0; a.b=0; const r=rnd();
-    if(f.m>=MMAX&&rnd()<L.sup*4&&g<700&&!['lie','getup','air'].includes(o.st)) a.b=K.SU;
+    if(f.mv&&f.m>=MVC[0]&&g<440&&grounded(f)&&!['lie','getup','air'].includes(o.st)&&rnd()<L.sup*(f.m>=MMAX?2.6:1.3)){ const c=[3]; if(f.mv>1) c.push(4); if(f.mv>3&&f.m>=MMAX) c.push(6,6); f.ax=c[rnd()*c.length|0]; a.b=K.SU; }
+    else if(f.mv>2&&f.m>=MVC[2]&&f.st==='jump'&&f.y<-60&&g<430&&rnd()<L.sup*5) a.b=K.SU;
+    else if(f.m>=MMAX&&rnd()<L.sup*4&&g<700&&!['lie','getup','air'].includes(o.st)) a.b=K.SU;
     else if(f.m>=M2&&f.m<MMAX*.93&&rnd()<L.sup*1.6&&g<430&&!['lie','getup','air'].includes(o.st)) a.b=K.SX;
     else if(!grounded(o)&&g<245&&o.y<-60&&rnd()<L.anti){ a.b=K.SP;a.h=K.D; }
     else if(g>430){ if(r<L.sp*1.3) a.b=K.SP; else if(r<.75) a.h=F; else if(r<.86) a.h=F|K.U; }
     else if(g>245){ if(r<L.agg) a.h=F; else if(r<L.agg+.1) a.h=F|K.U; else if(r<L.agg+.1+L.sp*.5) a.b=K.SP; else a.h=r>.94?0:Bk; }
-    else if(r<L.agg){ const q=rnd(); a.b=q<.26?K.LP:q<.46?K.HP:q<.64?K.LK:q<.82?K.HK:K.HK; if(q>.82) a.h=K.D; if(f.st==='atk'&&f.hit&&rnd()<L.sp) a.b=K.SP; } else a.h=r>.9?Bk|K.U:Bk; if(f.st==='jump') a.b=rnd()<.7?K.HK:K.HP; a.p=0; }
+    else if(r<L.agg){ const q=rnd(); a.b=q<.26?K.LP:q<.46?K.HP:q<.64?K.LK:q<.82?K.HK:K.HK; if(q>.82) a.h=K.D; if(f.st==='atk'&&f.hit&&rnd()<L.sp) a.b=K.SP; } else a.h=r>.9?Bk|K.U:Bk; if(f.st==='jump'&&a.b!==K.SU) a.b=rnd()<.7?K.HK:K.HP; a.p=0; }
   let out=a.h; if(a.b){ if(a.p++<3) out|=a.b; else if(f.st==='atk'&&f.hit===1&&a.p===6&&rnd()<L.agg*.7){ a.b=rnd()<.5?K.HP:K.HK; a.p=0; } } return out; }

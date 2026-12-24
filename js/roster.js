@@ -70,9 +70,14 @@ const STAGES = [
  {id:'bab', name:'باب البحرين', lv:6, mu:'street'}, {id:'ritz', name:'شاطئ الريتز كارلتون', lv:7, mu:'pitch'},
  {id:'riffa', name:'برج ساعة الرفاع', lv:8, mu:'street'}];
 /* ---- مستوى اللاعب: كل فوز نقطة، والأوسمة نقاط إضافية، وكل مستوى يفتح ساحة ---- */
-const NST=STAGES.length, WINS=[0,2,5,9,14,20,27,35];
-const PL={w:0,ow:0,cs:0,bs:0,mx:0,pa:0,hp:0,bt:0,ch:0,fs:[],m:{}};
-try{ const o=JSON.parse(localStorage.mfx||'null'); if(o){ for(const k in PL) if(typeof PL[k]==='number') PL[k]=Math.max(0,Math.min(1e6,o[k]|0)); if(Array.isArray(o.fs)) PL.fs=o.fs.filter(x=>ROSTER.some(r=>r.id===x)); if(o.m&&typeof o.m==='object') PL.m=o.m; } else { PL.ow=PL.w=JSON.parse(localStorage.mfl||'{}').w|0; } }catch(e){}
-const plSave=()=>{ try{ localStorage.mfx=JSON.stringify(PL); }catch(e){} };
+const NST=STAGES.length, WINS=[0,2,5,9,14,20,27,35,43,52,61,71,81,92,103,115,127,140,153,167,181,196,211,227,243,260,277,295,314,335], LVMAX=WINS.length;
+// الحركات المكتسبة تنفتح عند هذه المستويات، والألقاب بينها
+const MVLV=[3,7,12,18], RANKS=[[1,'مبتدئ'],[4,'هاوي'],[8,'متمرّس'],[11,'محترف'],[15,'خبير الهوشات'],[20,'بطل الفريج'],[25,'شيخ المجلس'],[30,'أسطورة المجلس']];
+const mvCl=v=>Number.isInteger(v)?Math.max(0,Math.min(4,v)):0, mvN=()=>MVLV.filter(l=>plv()>=l).length, rankOf=n=>RANKS.filter(r=>r[0]<=n).at(-1)[1], arC=['','الأولى','الثانية','الثالثة','الرابعة'];
+const rwAt=n=>{ const L=[]; STAGES.forEach(s=>s.lv===n&&L.push('ساحة '+s.name)); const i=MVLV.indexOf(n); if(i>=0) L.push('الحركة المكتسبة '+arC[i+1]+' لكل لاعب'); if(n>1) RANKS.forEach(r=>r[0]===n&&L.push('لقب «'+r[1]+'»')); return L; }, rwNext=n=>{ for(let i=n+1;i<=LVMAX;i++){ const L=rwAt(i); if(L.length) return [i,L]; } return null; };
+const PL={w:0,ow:0,cs:0,bs:0,mx:0,pa:0,hp:0,bt:0,ch:0,sp:0,vw:0,va:0,lg:0,em:0,et:0,cb:0,cl:0,pt:0,ng:0,fs:[],sg:[],dy:[],m:{}};
+// mfx2: بداية جديدة للجميع من المستوى الأول
+try{ const o=JSON.parse(localStorage.mfx2||'null'); if(o){ for(const k in PL) if(typeof PL[k]==='number') PL[k]=Math.max(0,Math.min(1e6,o[k]|0)); if(Array.isArray(o.fs)) PL.fs=o.fs.filter(x=>ROSTER.some(r=>r.id===x)); if(Array.isArray(o.sg)) PL.sg=o.sg.filter(x=>STAGES.some(r=>r.id===x)); if(Array.isArray(o.dy)) PL.dy=o.dy.filter(x=>typeof x==='string').slice(-40); if(o.m&&typeof o.m==='object') PL.m=o.m; } }catch(e){}
+const plSave=()=>{ try{ localStorage.mfx2=JSON.stringify(PL); }catch(e){} };
 const lvOf=x=>{ let l=1; while(l<WINS.length&&x>=WINS[l]) l++; return l; }, plv=()=>typeof plPts==='function'?lvOf(plPts()):1, stOpen=i=>!!STAGES[i]&&plv()>=(STAGES[i].lv||1), stOpenL=()=>STAGES.map((_,i)=>i).filter(stOpen);
 const arN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);

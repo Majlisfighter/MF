@@ -353,11 +353,11 @@ div.fx button{padding:4px 10px;font-size:18px}#ask{position:fixed;inset:0;z-inde
 </style>
 <div id="bri"></div><div id="ctl"><button id="pz" aria-label="إيقاف مؤقت"></button><button class="nv" id="nvB" data-nback aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="nv" id="nvX" data-exit aria-label="خروج من اللعبة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
-<script src="js/sign.js?v=d768885e"></script><script src="js/link.js?v=d768885e"></script>
+<script src="js/sign.js?v=c4777c6f"></script><script src="js/link.js?v=c4777c6f"></script>
 <script>
 // على الهاتف تُعرض اللعبة داخل إطار بالعرض دائمًا، حتى لو كان الهاتف بالطول
 (function(){var L=['roster', 'poses', 'styles', 'sounds', 'audio', 'sim', 'gfx', 'net', 'game', 'lobby', 'watch', 'medals'],inn=false;try{inn=!!(window.frameElement&&window.frameElement.id==='mfi');}catch(e){}
-window.R3Mod=null;function own(){document.body.classList.remove('shell');var i=0;(function n(){if(i>=L.length)return;var s=document.createElement('script');s.src='js/'+L[i++]+'.js?v=d768885e';s.onload=s.onerror=n;document.body.appendChild(s);})();}
+window.R3Mod=null;function own(){document.body.classList.remove('shell');var i=0;(function n(){if(i>=L.length)return;var s=document.createElement('script');s.src='js/'+L[i++]+'.js?v=c4777c6f';s.onload=s.onerror=n;document.body.appendChild(s);})();}
 if(inn||!matchMedia('(pointer:coarse)').matches||/noshell/.test(location.hash)){own();return;}
 var f,done=false,t;function fit(){var w=innerWidth,h=innerHeight,p=h>w,s=f.style;s.left=p?w+'px':'0';s.top='0';s.width=(p?h:w)+'px';s.height=(p?w:h)+'px';s.transform=p?'rotate(90deg)':'none';}
 function fail(){if(done)return;done=true;removeEventListener('resize',fit);if(f)f.remove();own();}
@@ -366,7 +366,7 @@ try{var head='',i,q=document.querySelectorAll('style,link[rel=stylesheet],script
 f=document.createElement('iframe');f.id='mfi';f.title='Majlis Fighter';f.allow='fullscreen; autoplay; gamepad';f.setAttribute('allowfullscreen','');document.body.appendChild(f);document.body.classList.add('shell');fit();addEventListener('resize',fit);
 var d=f.contentDocument,cw=f.contentWindow;d.open();d.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="'+document.baseURI.split('#')[0].replace(/"/g,'%22')+'"><meta name="viewport" content="width=device-width,initial-scale=1">'+head+'</head><body data-m="load">'+b+'</body></html>');d.close();
 try{Object.defineProperty(cw,'claude',{configurable:true,get:function(){return window.claude;}});}catch(e){}
-cw.R3Mod=null;var k=0;(function n(){if(k>=L.length)return;var s=d.createElement('script');s.src='js/'+L[k++]+'.js?v=d768885e';s.onload=n;s.onerror=fail;d.body.appendChild(s);})();cw.addEventListener('pointerdown',function(){cw.focus();},{passive:true});t=setTimeout(fail,20000);}catch(e){fail();}
+cw.R3Mod=null;var k=0;(function n(){if(k>=L.length)return;var s=d.createElement('script');s.src='js/'+L[k++]+'.js?v=c4777c6f';s.onload=n;s.onerror=fail;d.body.appendChild(s);})();cw.addEventListener('pointerdown',function(){cw.focus();},{passive:true});t=setTimeout(fail,20000);}catch(e){fail();}
 })();
 </script>
 </body>

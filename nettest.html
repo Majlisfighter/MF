@@ -1,8 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>nettest</title><pre id="o">wait</pre><script src="js/sign.js?v=4"></script><script src="js/link.js?v=4"></script><script>
-(async()=>{const L=[],say=x=>{L.push(x);o.textContent=L.join('\n');};try{const r=await claude.use('room'),z=Math.random().toString(36).slice(2,8);
-let t0=performance.now();const [c,d]=await Promise.all([r.join('mf-lobby'),r.join('mf-lobby')]);say('lobby joined '+Math.round(performance.now()-t0)+'ms');c.presence({n:'diag'});d.onPeers(()=>{});let t1=performance.now();await new Promise(s=>{d.onPeers(e=>e.peers.some(p=>p.presence&&p.presence.n==='diag')&&s());setTimeout(s,12000)});say('lobby sees other after '+Math.round(performance.now()-t1)+'ms');c.leave();d.leave();
-const [a,b]=await Promise.all([r.join('d'+z),r.join('d'+z)]);let n=0,sent={},lat=[];
-b.onPeers(e=>e.peers.forEach(p=>{const q=p.presence&&p.presence.q;if(q&&sent[q]){lat.push(performance.now()-sent[q]);delete sent[q];}}));a.onPeers(()=>{});await b.presence({x:1});
-for(let ph=0;ph<3;ph++){for(let i=0;i<60;i++){n++;sent[n]=performance.now();a.presence({q:n});await new Promise(s=>setTimeout(s,60));}lat.sort((x,y)=>x-y);say('phase'+ph+' got '+lat.length+'/60 median '+Math.round(lat[lat.length>>1])+'ms max '+Math.round(lat.at(-1))+' a='+JSON.stringify(a.stat())+' b='+JSON.stringify(b.stat()));lat=[];}
-say('DONE');}catch(e){say('FAIL '+e.message);}})();
-</script>

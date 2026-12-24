@@ -70,15 +70,22 @@ const STAGES = [
  {id:'muharraq', name:'ليالي المحرق', lv:5, mu:'street'}, {id:'avenues', name:'الأفنيوز', lv:6, mu:'pitch'},
  {id:'bab', name:'باب البحرين', lv:7, mu:'street'}, {id:'ritz', name:'شاطئ الريتز كارلتون', lv:8, mu:'pitch'},
  {id:'riffa', name:'برج ساعة الرفاع', lv:9, mu:'street'}];
-/* ---- مستوى اللاعب: كل فوز نقطة، والأوسمة نقاط إضافية، وكل مستوى يفتح ساحة ---- */
-const NST=STAGES.length, WINS=[0,2,5,9,14,20,27,35,43,52,61,71,81,92,103,115,127,140,153,167,181,196,211,227,243,260,277,295,314,335], LVMAX=WINS.length;
+/* ---- مستوى اللاعب: لكل مستوى تحدٍّ، عدد نزالات وعدد انتصارات فيها، ويبدأ العدّ من جديد بعد كل مستوى ---- */
+const NST=STAGES.length, LVMAX=30, CHW=l=>5+(l-1>>1), CHF=l=>CHW(l)+3; // المستوى 1: 8 نزالات و5 انتصارات، ثم يزيد
 // الحركات المكتسبة تنفتح عند هذه المستويات، والألقاب بينها
 const MVLV=[3,7,12,18], RANKS=[[1,'مبتدئ'],[4,'هاوي'],[8,'متمرّس'],[11,'محترف'],[15,'خبير الهوشات'],[20,'بطل الفريج'],[25,'شيخ المجلس'],[30,'أسطورة المجلس']];
 const mvCl=v=>Number.isInteger(v)?Math.max(0,Math.min(4,v)):0, mvN=()=>MVLV.filter(l=>plv()>=l).length, rankOf=n=>RANKS.filter(r=>r[0]<=n).at(-1)[1], arC=['','الأولى','الثانية','الثالثة','الرابعة'];
 const rwAt=n=>{ const L=[]; STAGES.forEach(s=>s.lv===n&&L.push('ساحة '+s.name)); const i=MVLV.indexOf(n); if(i>=0) L.push('الحركة المكتسبة '+arC[i+1]+' لكل لاعب'); if(n>1) RANKS.forEach(r=>r[0]===n&&L.push('لقب «'+r[1]+'»')); return L; }, rwNext=n=>{ for(let i=n+1;i<=LVMAX;i++){ const L=rwAt(i); if(L.length) return [i,L]; } return null; };
-const PL={w:0,ow:0,cs:0,bs:0,mx:0,pa:0,hp:0,bt:0,ch:0,sp:0,vw:0,va:0,lg:0,em:0,et:0,cb:0,cl:0,pt:0,ng:0,fs:[],sg:[],dy:[],m:{}};
+const PL={L:0,cf:0,cw:0,fn:0,w:0,ow:0,cs:0,bs:0,mx:0,pa:0,hp:0,bt:0,ch:0,sp:0,vw:0,va:0,lg:0,em:0,et:0,cb:0,cl:0,pt:0,ng:0,fs:[],sg:[],dy:[],m:{}};
 // mfx2: بداية جديدة للجميع من المستوى الأول
 try{ const o=JSON.parse(localStorage.mfx2||'null'); if(o){ for(const k in PL) if(typeof PL[k]==='number') PL[k]=Math.max(0,Math.min(1e6,o[k]|0)); if(Array.isArray(o.fs)) PL.fs=o.fs.filter(x=>ROSTER.some(r=>r.id===x)); if(Array.isArray(o.sg)) PL.sg=o.sg.filter(x=>STAGES.some(r=>r.id===x)); if(Array.isArray(o.dy)) PL.dy=o.dy.filter(x=>typeof x==='string').slice(-40); if(o.m&&typeof o.m==='object') PL.m=o.m; } }catch(e){}
+const chUp=()=>{ if(PL.L<LVMAX&&PL.cf>=CHF(PL.L)&&PL.cw>=CHW(PL.L)){ PL.L++; return true; } return false; };
+// حساب قديم بلا تحديات: توزَّع انتصاراته على المستويات بالترتيب
+if(!PL.L){ PL.L=1; PL.fn=PL.cf=PL.cw=PL.w; for(let l=1;chUp();l=PL.L){ PL.cf-=CHF(l); PL.cw=Math.min(PL.cf,PL.cw-CHW(l)); } }
+PL.L=Math.min(LVMAX,PL.L);
 const plSave=()=>{ try{ localStorage.mfx2=JSON.stringify(PL); }catch(e){} };
-const lvOf=x=>{ let l=1; while(l<WINS.length&&x>=WINS[l]) l++; return l; }, plv=()=>typeof plPts==='function'?lvOf(plPts()):1, stOpen=i=>!!STAGES[i]&&plv()>=(STAGES[i].lv||1), stOpenL=()=>STAGES.map((_,i)=>i).filter(stOpen);
+const plv=()=>PL.L, stOpen=i=>!!STAGES[i]&&plv()>=(STAGES[i].lv||1), stOpenL=()=>STAGES.map((_,i)=>i).filter(stOpen);
 const arN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+// نص التحدي وما بقي منه
+const fzTx=n=>n===1?'نزال واحد':n===2?'نزالين':n>10?arN(n)+' نزالًا':arN(n)+' نزالات', wzTx=n=>n===1?'فوز واحد':n===2?'فوزين':n>10?arN(n)+' انتصارًا':arN(n)+' انتصارات';
+const chTx=l=>'خض '+fzTx(CHF(l))+' وافز في '+arN(CHW(l))+' منها', chLeft=()=>{ const k=Math.max(0,CHW(PL.L)-PL.cw),r=Math.max(k,CHF(PL.L)-PL.cf); return 'باقي لك '+(k===r?wzTx(k):fzTx(r)+(k?'، منها '+wzTx(k):'')); };

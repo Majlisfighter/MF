@@ -3,7 +3,7 @@ import {THREE,U} from './eng.js'; import {Props} from './props.js'; import {Live
 export const WU=.00465; // متر لكل وحدة لعبة
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const D=6.7,HW=4.75,ZLO=-.60,ZHI=4.35,CY=1.3,TF=Math.tan(14*Math.PI/180);
-export const LIGHT={majlis:{b:-3.6,s:6},hall:{b:-6.1,s:8.6},street:{b:-4.95,s:0},pitch:{b:-11.3,s:0},...Object.fromEntries(['riffa','bab','tent','avenues','muharraq','ritz','qalat'].map(k=>[k,{b:-4.3,s:0}]))};
+export const LIGHT={majlis:{b:-3.6,s:6},hall:{b:-6.1,s:8.6},street:{b:-4.95,s:0},pitch:{b:-11.3,s:0},...Object.fromEntries(['riffa','bab','tent','avenues','muharraq','ritz','qalat','fj'].map(k=>[k,{b:-4.3,s:0}]))};
 const BN={head:0,'hand.L':1,'hand.R':2,'toe.L':3,'toe.R':4,'f31.L':1,'f31.R':2};
 const sprMat=t=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide,uniforms:{t:{value:t},r:{value:new THREE.Vector4(0,0,1,1)},fl:{value:0},al:{value:1},gc:{value:new THREE.Color('#fff')},gk:{value:0},dk:{value:1}},vertexShader:'varying vec2 u;uniform vec4 r;void main(){u=vec2(r.x+uv.x*r.z,1.-(r.y+(1.-uv.y)*r.w));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D t;uniform float fl,al,gk,dk;uniform vec3 gc;void main(){vec4 c=texture2D(t,u);if(c.a<.01)discard;vec3 k=mix(c.rgb*dk,vec3(.90,.95,1.),fl);k=mix(k,gc*(.55+.6*dot(c.rgb,vec3(.33))),gk);gl_FragColor=vec4(k,c.a*al);}'});
 export class R3D{

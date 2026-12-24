@@ -65,10 +65,11 @@ const STAGES = [
  {id:'majlis', name:'المجلس'}, {id:'hall', name:'صالة الأعراس'},
  {id:'street', name:'شارع الچاي'}, {id:'pitch', name:'ملعب الفريج'},
  // ساحات مقفلة: lv = المستوى الذي تنفتح عنده، mu = موسيقاها
- {id:'tent', name:'خيمة الأعراس', lv:2, mu:'hall'}, {id:'qalat', name:'قلعة البحرين', lv:3, mu:'majlis'},
- {id:'muharraq', name:'ليالي المحرق', lv:4, mu:'street'}, {id:'avenues', name:'الأفنيوز', lv:5, mu:'pitch'},
- {id:'bab', name:'باب البحرين', lv:6, mu:'street'}, {id:'ritz', name:'شاطئ الريتز كارلتون', lv:7, mu:'pitch'},
- {id:'riffa', name:'برج ساعة الرفاع', lv:8, mu:'street'}];
+ {id:'tent', name:'خيمة الأعراس', lv:2, mu:'hall'}, {id:'fj', name:'ساحل FJ', lv:3, mu:'pitch'},
+ {id:'qalat', name:'قلعة البحرين', lv:4, mu:'majlis'},
+ {id:'muharraq', name:'ليالي المحرق', lv:5, mu:'street'}, {id:'avenues', name:'الأفنيوز', lv:6, mu:'pitch'},
+ {id:'bab', name:'باب البحرين', lv:7, mu:'street'}, {id:'ritz', name:'شاطئ الريتز كارلتون', lv:8, mu:'pitch'},
+ {id:'riffa', name:'برج ساعة الرفاع', lv:9, mu:'street'}];
 /* ---- مستوى اللاعب: كل فوز نقطة، والأوسمة نقاط إضافية، وكل مستوى يفتح ساحة ---- */
 const NST=STAGES.length, WINS=[0,2,5,9,14,20,27,35,43,52,61,71,81,92,103,115,127,140,153,167,181,196,211,227,243,260,277,295,314,335], LVMAX=WINS.length;
 // الحركات المكتسبة تنفتح عند هذه المستويات، والألقاب بينها

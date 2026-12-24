@@ -8,7 +8,7 @@ const ROSTER = [
   w:{t:1.08,e:1.1,j:1.2,c:1.22,u:.98,l:1.03}, ey:{type:'hood',w:14,h:8,y:0,col:'#6b6a58',bag:1}, bw:{t:7,arch:4,ang:3}, nz:{l:1.08,w:1.06,type:'straight'}, mt:{w:.95,f:.8}, beard:'bigfull', ms:'thick', greyless:1,
   b:{sh:1.2,ch:1.24,wa:1.2,be:20,ar:1.25,th:1.16,nk:1.35,hd:1.14,hn:1.18}, bulk:1.2, tall:.99, pow:1.12, spd:.9, main:'#a3a7ad', inner:'#5b4a45', legs:'#b3b6ba', shoe:'#f1f1ee', proj:'cap',
   intro:'وسّعوا الدرب! الراس داش!', supLine:'خذها من راس كبير!', win:'قلت لك وسّع الدرب!', lose:'آخ… دوّرت لي راسي!'},
- {id:'khashm', en:'Bu Khashm', name:'بو خشم', sup:'هجمة الخشم العملاقة', color:'#8f8a3c', skin:'#c98f64', head:'ghutra', cloth:'#f7f6f2', tail:'long', outfit:'thobe',
+ {id:'khashm', en:'Khashman', name:'خشمان', sup:'هجمة الخشم العملاقة', color:'#8f8a3c', skin:'#c98f64', head:'ghutra', cloth:'#f7f6f2', tail:'long', outfit:'thobe',
   w:{t:.98,e:1,j:1,c:1,u:1,l:1.02}, ey:{type:'almond',w:14,h:9,y:0,col:'#3a2416'}, bw:{t:5.5,arch:7,ang:4}, nz:{l:1.34,w:1.16,type:'hook'}, mt:{w:.95,f:.85}, beard:'full', ms:'thick',
   b:{sh:1.04,ch:1.04,wa:1,be:4,ar:1.02,th:1,nk:1.04,hd:1.02,hn:1.05}, bulk:1.02, tall:1, pow:1.08, spd:1, main:'#6f6350', legs:'#ece8df', shoe:'sandal', pen:1, wrap:'#e8dcc0', proj:'bukhoor',
   intro:'أشم ريحة خسارة… من صوبك!', supLine:'شمّيت خوفك من البسيتين!', win:'شمّيت الفوز من أول جولة!', lose:'طقّيت خشمي! هذا وقف!'},

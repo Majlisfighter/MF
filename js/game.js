@@ -2,7 +2,7 @@
 const FDOC=(()=>{try{return window.frameElement&&window.frameElement.id==='mfi'?parent.document:document;}catch(e){return document;}})();
 const $=id=>document.getElementById(id), cv=$('cv'), cx=cv.getContext('2d');
 const VIEW={w:1280,h:720,s:1,cw:0,ch:0}; let MODE='load', T=0, G={mode:'cpu',a:0,b:2,lv:1,stage:0,step:0,auto:false}, CAM={x:0,z:1,y:0,kick:0}, RP=[{},{}], TOUCH=matchMedia('(pointer:coarse)').matches, vsT=0, demo=false, R3=null, WX={};
-const NF=ROSTER.length, IMG={}, img=u=>IMG[u]||(IMG[u]=(()=>{const i=new Image();i.src=u+'?v=d999e3b3';return i;})()), ok=i=>i&&i.complete&&i.naturalWidth, port=f=>img(`p/${f.id}.webp`), art=f=>img(`a/${f.id}.webp`), stg=i=>img(`st/${STAGES[i].id}_t.jpg`);
+const NF=ROSTER.length, IMG={}, img=u=>IMG[u]||(IMG[u]=(()=>{const i=new Image();i.src=u+'?v=b35574bc';return i;})()), ok=i=>i&&i.complete&&i.naturalWidth, port=f=>img(`p/${f.id}.webp`), art=f=>img(`a/${f.id}.webp`), stg=i=>img(`st/${STAGES[i].id}_t.jpg`);
 try{ Object.assign(G,JSON.parse(localStorage.mf||'{}')); const o=JSON.parse(localStorage.mfs||'null'); if(o) AU.on=o; G.a=G.a%NF|0;G.b=G.b%NF|0;G.lv=G.lv%4|0;G.stage=G.stage%NST|0;G.stage0=G.stage;G.mode='cpu'; }catch(e){}
 const save=()=>{try{localStorage.mf=JSON.stringify({a:G.a,b:G.b,lv:G.lv,stage:G.stage});localStorage.mfs=JSON.stringify(AU.on);}catch(e){}};
 function show(id){ if($('ask')) $('ask').hidden=true; document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id)); document.body.dataset.m=MODE; }

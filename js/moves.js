@@ -1,6 +1,6 @@
 // الحركات المكتسبة: أربع حركات لكل مقاتل تنضم إلى خارقتيه، وتنفتح مع ارتفاع المستوى
 // k نمط الحركة، n اسمها، w كلمة الإصابة، p أداتها من mv.webp، c لونها، f لقطة المقاتل (S لكمة، K الخاصة، W الخارقة)
-const MVP='cap dumb mabk nose book gavel paper eye samosa comb sciss plate barrel pen curtain zal sun falcon sword ladle pot shaw wrap agal shoe'.split(' ');
+const MVP='cap dumb mabk nose book gavel paper eye samosa comb sciss plate barrel pen curtain zal sun falcon sword ladle pot shaw wrap agal shoe fish ball feather car qfal'.split(' ');
 const M_=(k,n,w,p,c,f)=>({k,n,w,p,c,f});
 const MV={
  ras:[M_('boom','الكاب الدوّار','كاااب!','cap','#ff9a3a','S'),M_('rain','مطر الحديد','شيل الحديد!','dumb','#c8d4e0','R'),M_('dive','طيحة الراس','راس من السما!','','#ff8a2a','W'),M_('giant','حديدة الجبل','ثقييييل!','dumb','#ff6a2a','R')],
@@ -17,7 +17,10 @@ const MV={
  taweel:[M_('boom','صقر الشيخ','هدّ الطير!','falcon','#ffd878','S'),M_('pull','صنّارة السكسوكة','مسكناك!','','#d07aff','W'),M_('dive','نزلة الهيبة','طال عمرك!','','#d07aff','K'),M_('storm','عرضة السيوف','عاااشت!','sword','#e8f0ff','R')],
  rayyes:[M_('boom','الملاس الطاير','طننننن!','ladle','#d6e4f0','S'),M_('wave','قدر متدحرج','حااار!','pot','#ff9a3a','K'),M_('arain','مطر المطبخ','على النار!','ladle','#9aff2a','S'),M_('giant','قدر الريّس','الغدا جهز!','pot','#ffb03a','W')],
  jaber:[M_('boom','العقال الطاير','لسعة!','agal','#ffd04a','S'),M_('orbit','دوّامة الشاورما','بالثوووم!','wrap','#8ae06a','K'),M_('dive','نزلة بو جابر','شيلوووه!','','#ffd04a','K'),M_('giant','السيخ العملاق','ملفووووف!','shaw','#ff9a3a','W')],
- muq:[M_('boom','حذوة الحظ','حظّك اليوم!','shoe','#dfe8f4','S'),M_('wave','الحصان الهايج','دقدق دقدق!','horse','#d8b48a','R'),M_('dive','رفسة السما','حافررر!','','#ffc02a','K'),M_('herd','جيش الخيل','فزززعة!','horse','#ffc02a','R')]};
+ muq:[M_('boom','حذوة الحظ','حظّك اليوم!','shoe','#dfe8f4','S'),M_('wave','الحصان الهايج','دقدق دقدق!','horse','#d8b48a','R'),M_('dive','رفسة السما','حافررر!','','#ffc02a','K'),M_('herd','جيش الخيل','فزززعة!','horse','#ffc02a','R')],
+ khalifa:[M_('boom','السمكة الراجعة','طرااخ!','fish','#5ad8e8','S'),M_('spin','دوّامة البحر','لفّت الدنيا!','fish','#3ac4d8','K'),M_('arain','مطر السمچ','يا رزّاق!','fish','#6ae0f0','S'),M_('giant','الهامور العملاق','بووووم سمچة!','fish','#3ac4d8','R')],
+ qarm:[M_('orbit','دوّامة الريش','ريييش!','feather','#b48aff','S'),M_('tele','خطفة القرموشة','وين راح؟!','qfal','#b48aff','S'),M_('dive','انقضاضة الصقر','من فوق لك!','','#ffb04a','K'),M_('giant','باركنق الڤاليه','بركنّاااك!','car','#b48aff','R')],
+ ameen:[M_('boom','الكرة المقوّسة','لفّت عليك!','ball','#7aff6a','K'),M_('wave','تمريرة أرضية','بين الرجول!','ball','#8aff5a','K'),M_('dive','مقصّية الشرقي','مقصّيييية!','','#7aff6a','K'),M_('storm','وابل الأهداف','هاتررررك!','ball','#8aff5a','R')]};
 // T لحظات الإصابة، E النهاية، R المدى، d مجموع الضرر، s صوت الإصابة، h صوت الإطلاق
 const MK={
  boom:{T:[38,59],E:86,R:470,d:215,s:'hitH',h:'throw',hy:-250}, rain:{T:[42,52,62,74],E:98,R:470,d:225,s:'hitH',h:'throw',hy:-330}, wave:{T:[48],E:80,R:480,d:225,s:'boom',h:'swingH',hy:-120,jp:1},

@@ -60,6 +60,12 @@ const ROSTER = [
   intro:'جرّب زندي… لو فيك حيل!', supLine:'خذ لك شاورما على الطاير!', win:'الشاورما ما تكذب يا خوي.', lose:'آخ… زندي تعب!'},
  {id:'muq', en:'Al-Muqamba', name:'المقمبع', sup:'ركلة حوافر الخيل', color:'#4a55c8', bulk:.76, tall:1.04, pow:.96, spd:1.14, proj:'shoe',
   intro:'اسمع… هذي خيلي جايّة!', supLine:'يا الخيل… فزعتكم!', win:'اللي وراه خيل ما يخسر.', lose:'الخيل راحت وخلّتني!'},
+ {id:'khalifa', en:'Bu Khalifa', name:'بو خليفة', sup:'ضربة السمكة', color:'#1fb6c9', bulk:1.0, tall:1.0, pow:1.06, spd:1.04, proj:'fish',
+  intro:'تعال بطرقع لك القولني!', supLine:'خذها طرية من البحر!', win:'طرقعت لك القولني… مجانًا!', lose:'آخ… صدتوني أنا!'},
+ {id:'qarm', en:'Al-Qarmoosha', name:'القرموشة', sup:'القرموشة المشاكسة', color:'#8b5fd8', bulk:.88, tall:1.02, pow:.97, spd:1.15, proj:'feath',
+  intro:'ببركنك نفس سيايير الڤاليه!', supLine:'هدّيت الطير… انتبه لراسك!', win:'بركنتك زين… خلّك مكانك!', lose:'طار الطير… وطحت أنا!'},
+ {id:'ameen', en:'Ameen', name:'أمين', sup:'قذيفة كرة القدم', color:'#3fae4a', bulk:1.0, tall:1.0, pow:1.02, spd:1.08, proj:'ball2',
+  intro:'تعال نادي الشرقي براويك!', supLine:'شوتة من نص الملعب!', win:'قوووول! هذا لعب الشرقي!', lose:'الحكم ظلمني!'},
 ];
 const STAGES = [
  {id:'majlis', name:'المجلس'}, {id:'hall', name:'صالة الأعراس'},

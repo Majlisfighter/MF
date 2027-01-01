@@ -1,0 +1,64 @@
+// يحوّل وضعيات القتال (إحداثيات اللعبة) إلى مفاصل ثلاثية الأبعاد، مع قماش يتحرك فعليًا
+import {THREE} from './eng3d.js';
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),M4=THREE.Matrix4;
+export const WU=.00465; // متر لكل وحدة لعبة
+const cl=(v,a,b)=>v<a?a:v>b?b:v,mixA=(a,b,k)=>a+(b-a)*k;
+const mA=new M4(),mB=new M4(),vx=V(),vy=V(),vz=V(),t1=V(),t2=V(),t3=V(),t4=V(),qa=Q(),qb=Q(),qc=Q();
+const frame=(m,d,n)=>{vx.copy(d).normalize();vz.copy(n).addScaledVector(vx,-n.dot(vx));if(vz.lengthSq()<1e-8)vz.set(0,1,0).addScaledVector(vx,-vx.y);vz.normalize();vy.crossVectors(vz,vx);return m.makeBasis(vx,vy,vz);};
+const between=(q,d0,n0,d1,n1)=>{frame(mA,d0,n0);frame(mB,d1,n1);mA.transpose();return q.setFromRotationMatrix(mB.multiply(mA));};
+export class Rig{
+ constructor(ch){this.ch=ch;const b=ch.by,w=n=>b[n].userData.w;this.w=w;this.S=(w('hips').y)/191;this.R={};this.P={};for(const n of Object.keys(b)){this.R[n]=Q();this.P[n]=V().copy(w(n));}
+  this.par={};for(const [n,p] of ch.H.bones)this.par[n]=p<0?null:ch.H.bones[p][0];
+  this.L={};for(const s of['L','R']){const u=w('uarm.'+s),e=w('larm.'+s),h=w('hand.'+s),t=w('thigh.'+s),k=w('shin.'+s),f=w('foot.'+s);const palm=t1.subVectors(w('f21.'+s),h).cross(t2.subVectors(w('f51.'+s),h)).normalize().clone();if(s==='R')palm.negate();
+   const o={ua:u.distanceTo(e),la:e.distanceTo(h),ud:e.clone().sub(u),ld:h.clone().sub(e),th:t.distanceTo(k),sh:k.distanceTo(f),td:k.clone().sub(t),sd:f.clone().sub(k),hd:w('f31.'+s).clone().sub(h),palm};o.an=o.ud.clone().cross(V(0,0,1)).normalize();o.kn=o.td.clone().cross(V(0,0,-1)).normalize();this.L[s]=o;}
+  this.palmTest();this.fx={};this.initCloth();this.st={sq:0,breath:Math.random()*9};this.scale=1;}
+ palmTest(){for(const s of['L','R']){const p=this.L[s].palm;if(p.y>0&&Math.abs(p.y)>.3||0)p.negate();}}
+ set(n,q,p){this.R[n].copy(q);if(p)this.P[n].copy(p);}
+ // موضع العظم التابع بعد دوران أبيه
+ follow(n){const p=this.par[n];return this.P[n].subVectors(this.w(n),this.w(p)).applyQuaternion(this.R[p]).add(this.P[p]);}
+ limb(a,b,c,tgt,l1,l2,d1,d2,n0,pole,sg){const A=this.P[a];t1.subVectors(tgt,A);let d=t1.length();const mx=(l1+l2)*.9985;if(d>mx){t1.multiplyScalar(mx/d);d=mx;}d=Math.max(d,Math.abs(l1-l2)+.02);t1.normalize();t2.copy(pole).addScaledVector(t1,-pole.dot(t1)).normalize();const ca=cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1),sa=Math.sqrt(1-ca*ca);const u=V().copy(t1).multiplyScalar(ca*l1).addScaledVector(t2,sa*l1),e=u.clone().add(A),f=t1.clone().multiplyScalar(d).sub(u);const n=V().crossVectors(t2,t1).multiplyScalar(sg);if(sg)n.normalize();between(this.R[a],d1,n0,u,n);this.P[b].copy(e);between(this.R[b],d2,n0,f,n);this.P[c].copy(e).add(f);return f;}
+ pose(p0,o={}){let p=p0;if(this.sk&&!o.raw&&!p0.rot&&p0.py<-122&&p0.fy>-9&&p0.by>-14){p={...p0};const k=this.ch.id==='banoosh'?.7:.86;p.py=mixA(p0.py,Math.min(p0.py,-187),k);p.fx*=.82;p.bx*=.82;const d=p.py-p0.py;p.hfy+=d;p.hby+=d;}const S=this.S,k=o.dt||1,b=this.st;b.breath+=.045*k;const br=Math.sin(b.breath);const yaw=o.yaw??.84,tw=p.tw||0,ln=p.lean||0,rot=-(p.rot||0),w=this.w;
+  const E=(q,y,z,x=0)=>q.setFromEuler(new THREE.Euler(x,y,z,'ZYX'));const rq=E(Q(),0,rot);
+  const hp=V(p.px*S,-p.py*S-(1-1)*0,0);this.P.hips.copy(hp);const lift=o.lift||0;this.P.hips.y+=lift;
+  const by=yaw+tw*.32;qa.copy(E(Q(),0,rot-ln*.35)).multiply(E(Q(),by,0));this.set('hips',qa);
+  const ch=['spine','chest'];const cy=yaw-tw*.75;const L1=ln*.72,L2=ln*1.02+br*.012;
+  this.follow('spine');this.set('spine',qb.copy(E(Q(),0,rot-L1)).multiply(E(Q(),mixA(by,cy,.5),0)));this.follow('chest');this.set('chest',qb.copy(E(Q(),0,rot-L2)).multiply(E(Q(),cy,0)));
+  this.follow('neck');const hy=o.hyaw??.86,hz=rot-ln*.45-(p.head||0)*.9;this.set('neck',qb.copy(E(Q(),0,mixA(rot-L2,hz,.5))).multiply(E(Q(),mixA(cy,hy,.5),0)));this.follow('head');this.set('head',qb.copy(E(Q(),0,hz,0)).multiply(E(Q(),hy,0)).multiply(E(Q(),0,0,.05+(o.nod||0))));
+  // الأقدام: اليسرى أمامية بعيدة عن الكاميرا، واليمنى خلفية أقرب
+  const T=(x,y,z)=>{const v=V((x-p.px)*S,-(y-p.py)*S,z);if(p.rot)v.applyQuaternion(rq);return v.add(this.P.hips);};
+  for(const[s,x,y,z]of[['L',p.fx,p.fy,-.085],['R',p.bx,p.by,.105]]){const l=this.L[s];this.follow('thigh.'+s);const ank=w('foot.'+s).y;const up=cl(-y/70,0,1);const t=T(x-12*cl(1+y/16,0,1),y,z*(1-up*.6));t.y+=ank*(1-up)+.0;if(o.floor!==false)t.y=Math.max(t.y,ank*.9);
+   const pole=V(1,.12,s==='L'?-.05:.30).normalize();if(p.rot)pole.applyQuaternion(rq);const f=this.limb('thigh.'+s,'shin.'+s,'foot.'+s,t,l.th,l.sh,l.td,l.sd,l.kn,pole,-1);
+   const fy=s==='L'?1.20:.92;const flat=E(Q(),fy,rot*.0);const kick=qc.copy(this.R['shin.'+s]).multiply(E(Q(),0,0,up>.8?-.35:.25));const tip=y<-6&&y>-70;this.R['foot.'+s].copy(flat).slerp(kick,p.rot?1:cl(-y/24,0,1)*Math.max(up,.42));if(!p.rot&&s==='R'&&y>-6&&Math.abs(x-p.px)>58)this.R['foot.'+s].multiply(E(Q(),0,0,.22));if(o.raw)this.R['foot.'+s].copy(flat).multiply(E(Q(),0,0,.62*cl(-x/34,-.45,1)*cl(-y/16,0,1)));this.follow('toe.'+s);this.R['toe.'+s].copy(this.R['foot.'+s]);if(!p.rot&&s==='R'&&y>-6&&Math.abs(x-p.px)>58)this.R['toe.'+s].copy(flat);}
+  // الأذرع
+  for(const[s,x,y]of[['L',p.hfx,p.hfy],['R',p.hbx,p.hby]]){const l=this.L[s];this.follow('clav.'+s);const sh=t3.copy(this.P['clav.'+s]);const t=T(x,y,s==='L'?-.02:.05);const reach=cl(((x-p.px)*S)/.62,-1,1);const raise=cl((-y-300)/120,0,1);
+   if(!p.cross)t.z+=(s==='L'?-.05:.24)*(1-Math.abs(reach))+(s==='L'?-.10:.10)*raise;qb.copy(this.R.chest).multiply(E(Q(),(s==='L'?.24:-.24)*Math.max(0,reach),0)).multiply(E(Q(),0,(s==='L'?1:-1)*(.10+raise*.38)));this.R['clav.'+s].copy(qb);this.follow('uarm.'+s);
+   const bk=reach<-.05;const pole=(bk?V(-.7,-.6+raise*.4,s==='L'?-.5:.55):V(-.55+raise*.3,-1+raise*.6,s==='L'?-.55-raise*.6:.62+raise*.5)).normalize();if(p.rot)pole.applyQuaternion(rq);const f=this.limb('uarm.'+s,'larm.'+s,'hand.'+s,t,l.ua,l.la,l.ud,l.ld,l.an,pole,-1).clone().normalize();
+   // اتجاه الكف: للأسفل عند اللكم، للداخل في الحراسة
+   const open=p.open,inn=V(0,0,s==='L'?1:-1),dn=V(0,-1,0);const pt=open?(raise>.4?V(.7,.1,0).add(inn.multiplyScalar(.4)):V(.75,-.1,0).add(inn.multiplyScalar(.6))):inn.multiplyScalar(1-Math.abs(reach)*.8).add(dn.multiplyScalar(.15+Math.abs(reach)));if(p.rot)pt.applyQuaternion(rq);
+   const hd=t4.copy(f);if(open){hd.add(t2.set(.1,.75,0)).normalize();}between(this.R['hand.'+s],l.hd,l.palm,hd,pt);
+   const lq=this.R['larm.'+s];this.R['twist.'+s].copy(lq).slerp(qc.copy(this.R['hand.'+s]),open?.25:.45);this.R['twist.'+s].slerp(lq,.15);this.P['twist.'+s].subVectors(w('twist.'+s),w('larm.'+s)).applyQuaternion(lq).add(this.P['larm.'+s]);
+   this.fingers(s,open);}
+  }
+ fingers(s,open){const l=this.L[s],HQ=this.R['hand.'+s],w=this.w;for(let i=1;i<6;i++){let q=HQ;for(let j=1;j<4;j++){const n=`f${i}${j}.${s}`;this.follow(n);const e=j<3?w(`f${i}${j+1}.${s}`):V(...this.ch.H.ends[`f${i}3.${s}`]);const d=t1.subVectors(e,w(n)).normalize();const ax=(this.fa=this.fa||{})[n]||(this.fa[n]=(()=>{const a=V();if(i===1){const c=w('f31.'+s).clone().sub(w(n)).normalize().addScaledVector(l.palm,.55).normalize();return a.crossVectors(d,c).normalize();}return a.crossVectors(d,l.palm).normalize();})());const a=open?(i===1?.05:.13+.05*(i-2)*0):i===1?[.35,.55,.75][j-1]:[1.25,1.62,1.05][j-1];q=this.R[n].copy(q).multiply(qc.setFromAxisAngle(ax,a));}}}
+ // ---------- القماش ----------
+ initCloth(){const H=this.ch.H,w=this.w;this.sk=null;if(H.skirt){this.sk=[];for(let c=0;c<10;c++){const r=[];for(let i=0;i<4;i++)r.push(w(`sk${c}${i}`).clone());r.push(V(...H.skirt[c]));this.sk.push({r,p:r.map(v=>v.clone()),o:r.map(v=>v.clone())});}}this.gt=null;if(H.tail){this.gt=[];for(let c=0;c<5;c++){const r=[];for(let i=0;i<3;i++)r.push(w(`gt${c}${i}`).clone());r.push(V(...H.tail[c]));this.gt.push({r,p:r.map(v=>v.clone()),o:r.map(v=>v.clone())});}}this.fresh=2;}
+ skirtRest(){const w=this.w;const h=w('hips').y,f=w('foot.L').y;this.sf=[0,1,2,3,4].map(i=>cl((w('thigh.L').y-this.sk[0].r[i].y)/(w('thigh.L').y-f),0,1));this.sg=this.sk.map(c=>{const m=c.r[3],d=V(m.x-0,0,m.z-w('hips').z).normalize();return {d,o:[1,2,3,4].map(i=>{const u=this.sf[i];const pt=s=>u<.5?w('thigh.'+s).clone().lerp(w('shin.'+s),u*2):w('shin.'+s).clone().lerp(w('foot.'+s),u*2-1);const L=pt('L'),R=pt('R');const wl=1/(1+Math.exp(-((L.x-R.x)*d.x+(L.z-R.z)*d.z)*22));return c.r[i].clone().sub(R.lerp(L,wl)).multiplyScalar(i<2?(this.ch.id==='banoosh'?1:1.22):i===2?1.22:1.08);})};});}
+ cloth(vxw,air,floorY){const P=this.P,w=this.w,hq=this.R.hips,yq=qa.copy(this.R.hips);const caps=[];const cap=(a,b,r)=>caps.push([P[a],P[b],r]);const kB=this.ch.H.fat||1;
+  if(this.sk){if(!this.sg)this.skirtRest();const N=this.fresh?12:1;const yq=this.R.hips;const dw=V(0,-1,0);const LG={};for(const s of['L','R']){const A=P['thigh.'+s],K=P['shin.'+s],F=P['foot.'+s];const q1=Q().setFromUnitVectors(t2.copy(dw),t1.subVectors(K,A).normalize()),q2=Q().setFromUnitVectors(t2.copy(dw),t1.subVectors(F,K).normalize());LG[s]=[1,2,3,4].map(i=>{const u=this.sf[i];const p=u<.5?A.clone().lerp(K,u*2):K.clone().lerp(F,u*2-1);const q=Q().copy(q1).slerp(q2,cl((u-.35)/.4,0,1));return {p,q};});}
+   const E=new THREE.Euler().setFromQuaternion(yq,'YXZ');const ry=Q().setFromAxisAngle(V(0,1,0),Math.atan2(t1.set(0,0,1).applyQuaternion(yq).x,t1.z||1e-6));const up=t1.set(0,1,0).applyQuaternion(yq).y;const hipT=up>.55?ry:yq;
+   for(let it=0;it<N;it++)this.sk.forEach((c,j)=>{c.p[0].copy(c.r[0]).sub(w('hips')).applyQuaternion(yq).add(P.hips);const g=this.sg[j];for(let i=1;i<5;i++){const L=LG.L[i-1],R=LG.R[i-1];const d=t2.copy(g.d).applyQuaternion(hipT);const dl=(L.p.x-R.p.x)*d.x+(L.p.y-R.p.y)*d.y*.5+(L.p.z-R.p.z)*d.z;const wl=1/(1+Math.exp(-dl*22));const off=t3.copy(g.o[i-1]).applyQuaternion(hipT);const oL=t4.copy(off).applyQuaternion(L.q).add(L.p).clone(),oR=off.applyQuaternion(R.q).add(R.p);const goal=oR.lerp(oL,wl);if(goal.y<floorY+.035)goal.y=floorY+.035;
+     const p=c.p[i],o=c.o[i];t1.subVectors(p,o).multiplyScalar(.80);if(t1.lengthSq()>.02)t1.setLength(.14);o.copy(p);p.add(t1);p.x-=vxw*.25;const kf=this.fresh?1:.42-.05*i;p.lerp(goal,kf);const m=.05+.012*i;t1.subVectors(p,goal);if(t1.length()>m)p.copy(goal).add(t1.setLength(m));if(p.y<floorY+.03)p.y=floorY+.03;}
+     {const a=c.p[0],b=c.p[1],e=c.p[2];t1.copy(g.d).applyQuaternion(hipT);const out=t2.subVectors(e,a).dot(t1);if(out>.02){a.addScaledVector(t1,Math.min(.10,out*.34));t2.copy(a).lerp(e,.5);const ob=t3.subVectors(t2,b).dot(t1);b.addScaledVector(t1,ob>0?ob:ob*.55);}}});
+   // الثوب الواقف ينزل خطًا مستقيمًا من الخصر إلى الذيل
+   {const kn=Math.max(P['shin.L'].y-P['thigh.L'].y,P['shin.R'].y-P['thigh.R'].y),wv=cl((-kn-.20)/.10,0,1)*cl(-(P['shin.L'].y-P['foot.L'].y>0?-1:1),0,1);const lf=1-cl((Math.abs(P['foot.L'].y-P['foot.R'].y)-.12)/.12,0,1);const st=(this.ch.id==='banoosh'?.6:.92)*wv*lf;if(st>0)this.sk.forEach(c=>{const f=[.27,.53,.77];for(let i=1;i<4;i++){t1.copy(c.p[0]).lerp(c.p[4],f[i-1]);c.p[i].lerp(t1,st);}});}
+   this.sk.forEach((c,j)=>this.chain(c,'sk'+j,4,'hips',.8));}
+  if(this.gt){const hd=this.R.head,cq=this.R.chest,cp=P.chest;for(let it=0,N=this.fresh?20:1;it<N;it++)for(const c of this.gt){c.p[0].copy(c.r[0]).sub(w('head')).applyQuaternion(hd).add(P.head);for(let i=1;i<4;i++){const p=c.p[i],o=c.o[i];t1.subVectors(p,o).multiplyScalar(.90);if(t1.lengthSq()>.02)t1.setLength(.14);o.copy(p);p.add(t1);p.y-=.0045;p.x-=vxw*.4;t2.copy(c.r[i]).sub(w('chest')).applyQuaternion(cq).add(cp);t2.x+=.022*i;p.lerp(t2,.13);
+     for(let q=0;q<2;q++){const L=c.r[i].distanceTo(c.r[i-1]);t1.subVectors(p,c.p[i-1]);const d=t1.length()||1e-6;p.addScaledVector(t1,(L-d)/d);}
+     // لا يخترق الصدر والأكتاف
+     t2.copy(p).sub(cp).applyQuaternion(qc.copy(cq).invert());const ry=w('chest').y+t2.y;if(ry<1.47&&ry>.9){const bx=.19,bz=.125+.0;const e=Math.hypot(t2.x/bx,(t2.z+.02)/bz);if(e<1.12&&e>1e-4){const g=1.12/e;t2.x*=g;t2.z=(t2.z+.02)*g-.02;p.copy(t2).applyQuaternion(cq).add(cp);}}}}
+   this.gt.forEach((c,j)=>this.chain(c,'gt'+j,3,'head',1));}
+  if(this.fresh)this.fresh--;}
+ chain(c,n,k,par,fol){let pq=this.R[par];for(let i=0;i<k;i++){t1.subVectors(c.r[i+1],c.r[i]).normalize();t2.subVectors(c.p[i+1],c.p[i]).normalize();const q=this.R[n+i];qb.copy(pq);t3.copy(t1).applyQuaternion(qb);q.setFromUnitVectors(t3,t2).multiply(qb);this.P[n+i].copy(c.p[i]);pq=q;}}
+ commit(scale){const by=this.ch.by;for(const [n,p] of this.ch.H.bones){const b=by[n];if(p<0){b.position.copy(this.P[n]);b.quaternion.copy(this.R[n]);}else{const pn=this.par[n];qa.copy(this.R[pn]).invert();b.position.subVectors(this.P[n],this.P[pn]).applyQuaternion(qa);b.quaternion.copy(qa.multiply(this.R[n]));}}
+  if(scale){by.head.scale.setScalar(scale);if(this.gt&&scale>1.2)for(let j=0;j<5;j++){const q=by['gt'+j+'0'];q.scale.set(1.75/scale,1.95/scale,1.5/scale);q.position.multiplyScalar(.74);}}for(const q of['L','R']){by['hand.'+q].scale.setScalar(this.hsz||1.2);by['foot.'+q].scale.setScalar(this.hsz?1.08:1.1);}}
+}

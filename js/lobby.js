@@ -1,14 +1,14 @@
 // صالة اللاعبين: كل من فتح اللعبة من جهازه يظهر هنا، ويتحدى من يشاء
 const LB={room:null,on:false,un:null,id:Math.random().toString(36).slice(2,9),name:'',av:Math.random()*15|0,w:0,l:0,list:[],out:null,seen:{},inv:null,tm:0,busy:false};
 try{ const o=JSON.parse(localStorage.mfl||'{}'); LB.name=String(o.n||'').slice(0,14); if(Number.isInteger(o.a)) LB.av=o.a%NF; if(o.v===2){ LB.w=o.w|0; LB.l=o.l|0; } }catch(e){}
-const lbSave=()=>{ try{ localStorage.mfl=JSON.stringify({n:LB.name,a:LB.av,w:LB.w,l:LB.l,v:2}); }catch(e){} };
+const lbSave=()=>{ try{ localStorage.mfl=JSON.stringify({n:LB.name,a:LB.av,w:LB.w,l:LB.l,v:2}); }catch(e){} if(window.AC0) acDirty(); };
 const lbSay=t=>{ $('lst').textContent=t; }, lbNm=()=>LB.name||'لاعب '+(parseInt(LB.id,36)%90+10);
 const lbPush=()=>{ if(LB.room) LB.room.presence({id:LB.id,n:lbNm(),a:LB.av,s:LB.busy?(G.mode==='watch'?2:1):0,tv:tvInfo(),w:LB.w,l:LB.l,lv:plv(),iv:LB.out?[LB.out.id,LB.out.code]:null,no:LB.no||null}).catch(()=>{}); };
 const lbCln=q=>{ const p=q.presence||{}; if(typeof p.id!=='string'||p.id===LB.id||q.sameTab) return null; const n=v=>Number.isFinite(v)?Math.max(0,Math.min(9999,v|0)):0; return {id:p.id.slice(0,12),n:String(p.n||'لاعب').slice(0,14),a:n(p.a)%NF,s:p.s?(p.s===2?2:1):0,tv:tvCln(p.tv),w:n(p.w),l:n(p.l),lv:Math.max(1,Math.min(LVMAX,n(p.lv))),iv:Array.isArray(p.iv)?[String(p.iv[0]),String(p.iv[1])]:null,no:p.no?String(p.no):null}; };
-async function lbJoin(){ if(LB.on||LB.cn) return LB.cn; return LB.cn=(async()=>{ try{ const base=await netRoom(); if(!base){ LB.off=1; return; } LB.off=0; LB.room=await base.join('mf-lobby'); LB.on=true; lbSay(''); lbPush(); LB.un=LB.room.onPeers(ch=>{ LB.list=ch.peers.map(lbCln).filter(Boolean); lbOn(); lbCheck(); if($('lobby').classList.contains('on')) lbDraw(); }); }catch(e){ LB.room=null; LB.on=false; LB.er=1; } finally{ LB.cn=null; lbOn(); } })(); }
+async function lbJoin(){ if(LB.on||LB.cn) return LB.cn; if(window.acNeed0&&acNeed0()){ lbOn(); return; } return LB.cn=(async()=>{ try{ const base=await netRoom(); if(!base){ LB.off=1; return; } LB.off=0; LB.room=await base.join('mf-lobby'); LB.on=true; lbSay(''); lbPush(); LB.un=LB.room.onPeers(ch=>{ LB.list=ch.peers.map(lbCln).filter(Boolean); lbOn(); lbCheck(); if($('lobby').classList.contains('on')) lbDraw(); }); }catch(e){ LB.room=null; LB.on=false; LB.er=1; } finally{ LB.cn=null; lbOn(); } })(); }
 // عدد المتصلين الظاهر في الشاشة الرئيسية
-function lbOn(){ const e=$('onl'); if(!e) return; e.className=LB.on?'on':''; const lv=LB.on&&lbLive().length; e.classList.toggle('lv',!!lv); e.disabled=!LB.on; e.textContent=LB.on?'أونلاين الآن: '+(LB.list.length+1)+(lv?' • شاهد قتال مباشر':''):LB.off?'غير متصل':'جاري الاتصال…'; }
-async function lobbyOpen(){ MODE='net'; show('lobby'); layout(); if(LB.on) lbSay(''); $('lname').value=LB.name; $('lav').src=`p/${ROSTER[LB.av].id}.webp`; lbTick(); if(!LB.on){ lbSay('جاري الاتصال…'); lbDraw(); await lbJoin(); lbSay(LB.on||LB.off?'':'ما قدرنا ندخل الصالة. ارجع وجرّب مرة ثانية.'); } lbPush(); lbDraw(); }
+function lbOn(){ const e=$('onl'); if(!e) return; e.className=LB.on?'on':''; const lv=LB.on&&lbLive().length; e.classList.toggle('lv',!!lv); const nd=!LB.on&&window.acNeed0&&acNeed0(); if(nd) e.className='on'; e.disabled=!LB.on&&!nd; e.textContent=nd?'سجّل دخولك للأونلاين':LB.on?'أونلاين الآن: '+(LB.list.length+1)+(lv?' • شاهد قتال مباشر':''):LB.off?'غير متصل':'جاري الاتصال…'; }
+async function lobbyOpen(){ if(window.acNeed0&&acNeed0()){ acOpen('lobby'); return; } MODE='net'; show('lobby'); layout(); if(LB.on) lbSay(''); $('lname').value=LB.name; $('lav').src=`p/${ROSTER[LB.av].id}.webp`; lbTick(); if(!LB.on){ lbSay('جاري الاتصال…'); lbDraw(); await lbJoin(); lbSay(LB.on||LB.off?'':'ما قدرنا ندخل الصالة. ارجع وجرّب مرة ثانية.'); } lbPush(); lbDraw(); }
 const lbTick=()=>{ if(!LB.on) return; const b=MODE==='vs'||MODE==='fight'||!!NET.other; if(b!==LB.busy) lbBusy(b); };
 setInterval(()=>{ lbTick(); if(LB.on&&!LB.busy) lbCheck(); },900); setInterval(()=>LB.on&&lbPush(),15000);
 function lobbyLeave(){ lbCancel(); lbHide(); if(LB.un) LB.un(); LB.un=null; if(LB.room) LB.room.leave().catch(()=>{}); LB.room=null; LB.on=false; LB.list=[]; lbOn(); }
@@ -34,4 +34,4 @@ $('lquick').onclick=()=>{ const L=LB.list.filter(p=>!p.s); if(L.length){ sfx('ok
 $('iyes').onclick=()=>{ sfx('ok'); lbYes(); }; $('ino').onclick=()=>{ sfx('click'); if(LB.inv) LB.no=LB.inv.code; lbHide(); lbPush(); };
 addEventListener('pagehide',()=>{ if(LB.room) LB.room.leave().catch(()=>{}); });
 
-$('onl').onclick=()=>{ if(LB.on){ sfx('ok'); lobbyOpen(); } };
+$('onl').onclick=()=>{ if(LB.on||window.acNeed0&&acNeed0()){ sfx('ok'); lobbyOpen(); } };

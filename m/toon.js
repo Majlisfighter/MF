@@ -1,0 +1,25 @@
+// تلوين كرتوني: ثلاث درجات ظل + حدّ حبر حول الشكل وداخل تفاصيله
+import {THREE} from './eng3d.js';
+export const TU={uLd:{value:new THREE.Vector3(.30,.58,.76).normalize()},uRd:{value:new THREE.Vector3(-.9,.30,-.25).normalize()}};
+const CODE=k=>`{vec3 Nn=normalize(normal);float nl=dot(Nn,uLd),SH=${k==='flat'?'1.':'getShadowMask()'};vec3 dc=pow(diffuseColor.rgb,vec3(${k==='skin'?'.78':k==='cloth'?'.70':'.9'}))*${k==='skin'?'1.18':k==='cloth'?'1.05':'1.05'};dc=${k==='skin'?'mix(vec3(dot(dc,vec3(.3,.55,.15))),dc,.84)':'dc'};float lu=dot(dc,vec3(.3,.55,.15));
+ vec3 t1=${k==='skin'?'vec3(.76,.56,.52)':'mix(vec3(.42,.40,.52),vec3(.60,.66,.86),smoothstep(.12,.6,lu))'},t2=t1*${k==='skin'?'vec3(.78,.66,.66)':'vec3(.80,.80,.86)'};
+ float a=smoothstep(.06,.20,nl)*mix(.0,1.,smoothstep(.3,.6,SH)),b=smoothstep(-.50,-.30,nl);vec3 c=dc*mix(mix(t2,t1,b),vec3(1.),a);
+ c=mix(c,min(c*1.16+vec3(.03),vec3(1.)),smoothstep(.80,.90,nl)*a*${k==='skin'?'.8':'.5'});
+ float fr=1.-saturate(dot(Nn,normalize(vViewPosition)));float rm=smoothstep(.55,.68,fr)*smoothstep(.05,.35,dot(Nn,uRd));c=mix(c,min(c*1.5+vec3(.10,.12,.16),vec3(1.)),rm*.75);
+ outgoingLight=c;}`;
+export function toonify(ch){const seen=new Set();for(const [part,L] of Object.entries(ch.meshes))for(const m of L){const mt=m.material;if(seen.has(mt))continue;seen.add(mt);const k=/head|skin/.test(part)?'skin':/eye|teeth|lens|hair/.test(part)?'flat':'cloth';const prev=mt.onBeforeCompile,pk=mt.customProgramCacheKey?.bind(mt);if(mt.normalScale&&k==='skin')mt.normalScale.set(.0,.0);
+  mt.onBeforeCompile=(s,r)=>{prev&&prev.call(mt,s,r);Object.assign(s.uniforms,TU);s.fragmentShader=s.fragmentShader.replace('void main() {',`uniform vec3 uLd,uRd;\n${k==='flat'?'':'#include <shadowmask_pars_fragment>\n'}void main() {`).replace('#include <opaque_fragment>',CODE(k)+'\n#include <opaque_fragment>');};mt.customProgramCacheKey=()=>'toon'+k+part+(pk?pk():'');mt.needsUpdate=true;}}
+// مُصيّر الرسمة: لون + عمق + رقم القطعة => حبر
+export class Inker{
+ constructor(r,N){this.r=r;this.N=N;const rt=(o={})=>new THREE.WebGLRenderTarget(N,N,{type:THREE.HalfFloatType,...o});this.c=rt({samples:4,type:THREE.UnsignedByteType,colorSpace:THREE.SRGBColorSpace});this.d=rt({type:THREE.FloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+  this.idm={};this.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,transparent:true,blending:THREE.NoBlending,uniforms:{C:{value:this.c.texture},D:{value:this.d.texture},px:{value:1/N},W:{value:N/1024}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;uniform sampler2D C,D;uniform float px,W;
+   void main(){vec4 d0=texture2D(D,u);vec4 c=texture2D(C,u);float o=0.,inn=0.;
+    for(int i=0;i<16;i++){float a=float(i)*.3927;vec2 q=vec2(cos(a),sin(a))*px*W;
+     vec4 s=texture2D(D,u+q*3.6);o=max(o,s.a*(1.-d0.a));if(d0.a>.5&&s.a>.5){float dz=s.z-d0.z;/* الأقرب يرسم الحد على الأبعد */ inn=max(inn,step(.045,-dz));}
+     vec4 s2=texture2D(D,u+q*1.7);if(d0.a>.5&&s2.a>.5){inn=max(inn,step(.004,abs(s2.w*0.+s2.y-d0.y))*step(s2.z,d0.z+.002)*.85);}
+     if(d0.a>.5)o=max(o,(1.-texture2D(D,u+q*1.2).a));}
+    vec3 ink=vec3(.075,.05,.065);float k=max(o,inn);vec3 col=c.a>.01?c.rgb/max(c.a,.01):ink;col=mix(col,mix(ink,col*.22,.25),k);float al=max(max(c.a,d0.a),o);gl_FragColor=vec4(col,al);gl_FragColor=vec4(gl_FragColor.rgb*al,al);}`}));this.qs=new THREE.Scene();this.qs.add(this.q);this.qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);}
+ mat(id,side,bk){const k=id+'_'+side+!!bk;return this.idm[k]||(this.idm[k]=(()=>{const m=new THREE.MeshBasicMaterial({side,color:'#fff'});m.onBeforeCompile=s=>{s.uniforms.ID={value:id/64};s.vertexShader=s.vertexShader.replace('void main() {','varying float vz;\nvoid main() {').replace('#include <project_vertex>','#include <project_vertex>\nvz=-mvPosition.z;'+(bk?'gl_Position.z+=1.3e-4*gl_Position.w;':''));s.fragmentShader=s.fragmentShader.replace('void main() {','uniform float ID;varying float vz;\nvoid main() {').replace('#include <opaque_fragment>','gl_FragColor=vec4(0.,ID,vz,1.);').replace('#include <tonemapping_fragment>','').replace('#include <colorspace_fragment>','');};m.customProgramCacheKey=()=>'idm'+!!bk;return m;})());}
+ draw(s,cam,ch){const r=this.r;r.setClearColor(0,0);r.setRenderTarget(this.c);r.clear();r.render(s,cam);const sv=[];let n=1;const GRP={hair:0,lens:0,btn:0,gold:0,silver:0,eyes:0,teeth:0};for(const [p,L] of Object.entries(ch.meshes)){n++;for(const m of L){sv.push([m,m.material,m.visible]);if(p in GRP){m.visible=false;continue;}m.material=this.mat(p==='head'?2:n,m.material.side,p==='skin');}}
+  const vis=[];s.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.visible){vis.push(o);o.visible=false;}});r.shadowMap.autoUpdate=false;r.setRenderTarget(this.d);r.clear();r.render(s,cam);r.shadowMap.autoUpdate=true;sv.forEach(([m,a,v])=>{m.material=a;m.visible=v;});vis.forEach(o=>o.visible=true);r.setRenderTarget(null);r.clear();r.render(this.qs,this.qc);}
+}

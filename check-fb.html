@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><title>check</title><pre role=status id=o>…</pre><script>
+(async()=>{const K='AIzaSyAOU5igtoYHrotuggKwYrDdFqfr3u1_4p4',A='https://identitytoolkit.googleapis.com/v1/accounts:',F='https://firestore.googleapis.com/v1/projects/majlis-fighter/databases/(default)/documents/players/',R=[];
+const au=(w,b)=>fetch(A+w+'?key='+K,{method:'POST',headers:{'Content-Type':'application/json','X-Firebase-Locale':'ar'},body:JSON.stringify(b)}).then(async r=>[r.status,await r.json()]);
+const rnd=()=>Math.random().toString(36).slice(2,12),mk=async()=>{const e='check-'+rnd()+'@example.com',p=rnd()+rnd();return [e,p,await au('signUp',{email:e,password:p,returnSecureToken:true})];};
+try{const [e,p,a]=await mk(),[,,b]=await mk();R.push('signup '+a[0]+' '+b[0]+' '+(a[1].error?a[1].error.message:''));
+const u=a[1],h={Authorization:'Bearer '+u.idToken,'Content-Type':'application/json'};const body=JSON.stringify({fields:{d:{stringValue:'{"p":{"fn":1}}'},t:{integerValue:String(Date.now())}}});
+const w=async(l,url,o)=>{const r=await fetch(url,o);R.push(l+' '+r.status);return r.json().catch(()=>({}));};
+await w('read-none(404)',F+u.localId,{headers:h});await w('write(200)',F+u.localId,{method:'PATCH',headers:h,body});const g=await w('read(200)',F+u.localId,{headers:h});R.push('data '+(g.fields&&g.fields.d.stringValue));
+await w('other-read(403)',F+u.localId,{headers:{Authorization:'Bearer '+b[1].idToken}});await w('other-write(403)',F+b[1].localId,{method:'PATCH',headers:h,body});await w('anon-read(403)',F+u.localId,{});await w('list(403)',F.slice(0,-1),{headers:h});
+await w('bad-shape(403)',F+u.localId,{method:'PATCH',headers:h,body:JSON.stringify({fields:{x:{stringValue:'1'}}})});
+let q=await au('signUp',{email:e,password:p});R.push('dup '+q[0]+' '+q[1].error?.message);q=await au('signInWithPassword',{email:e,password:'wrong12'});R.push('wrong '+q[0]+' '+q[1].error?.message);q=await au('signInWithPassword',{email:e,password:p,returnSecureToken:true});R.push('login '+q[0]);
+const t=await fetch('https://securetoken.googleapis.com/v1/token?key='+K,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+u.refreshToken});R.push('refresh '+t.status);
+await w('delete-doc(200)',F+u.localId,{method:'DELETE',headers:h});for(const x of[a,b]){q=await au('delete',{idToken:x[1].idToken});R.push('del-account '+q[0]);}
+}catch(x){R.push('ERR '+x);}o.textContent='DONE\n'+R.join('\n');})();
+</script>

@@ -1,5 +1,5 @@
 // العرض: الساحة والأدوات ثلاثية الأبعاد بأسلوب مرسوم، والمقاتلون لقطات مرسومة (سبرايت)
-import {THREE,U} from './eng.js'; import {Props} from './props.js'; import {Live} from './live.js?v=7b385b04';
+import {THREE,U} from './eng.js'; import {Props} from './props.js'; import {Live} from './live.js?v=83735a8d';
 export const WU=.00465; // متر لكل وحدة لعبة
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const D=6.7,HW=4.75,ZLO=-.60,ZHI=4.35,CY=1.3,TF=Math.tan(14*Math.PI/180);

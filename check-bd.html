@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>check</title><pre role=status id=o>…</pre><script>
+(async()=>{const K='AIzaSyAOU5igtoYHrotuggKwYrDdFqfr3u1_4p4',A='https://identitytoolkit.googleapis.com/v1/accounts:',D='https://firestore.googleapis.com/v1/projects/majlis-fighter/databases/(default)/documents',R=[];
+const au=(w,b)=>fetch(A+w+'?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()),rnd=()=>Math.random().toString(36).slice(2,12),mk=()=>au('signUp',{email:'check-'+rnd()+'@example.com',password:rnd()+rnd(),returnSecureToken:true});
+const doc=o=>{const f={};for(const k in o)f[k]=typeof o[k]==='string'?{stringValue:o[k]}:{integerValue:String(o[k])};return JSON.stringify({fields:f});},good={n:'تجربة',a:3,L:2,w:7,f:9,m:1,s:200007};
+const q=n=>JSON.stringify({structuredQuery:{from:[{collectionId:'board'}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],...(n?{limit:n}:{})}});
+try{const a=await mk(),b=await mk(),h=x=>({Authorization:'Bearer '+x.idToken,'Content-Type':'application/json'}),w=async(l,u,o)=>{const r=await fetch(u,o),t=await r.text();R.push(l+' -> '+r.status);return t;};
+await w('write 200',D+'/board/'+a.localId,{method:'PATCH',headers:h(a),body:doc(good)});
+const t=JSON.parse(await w('list 200',D+':runQuery',{method:'POST',headers:h(b),body:q(100)}));R.push('rows '+t.filter(x=>x.document).length+' fields '+Object.keys((t.find(x=>x.document&&x.document.name.endsWith(a.localId))||{document:{fields:{}}}).document.fields).sort());
+await w('list no limit 403',D+':runQuery',{method:'POST',headers:h(b),body:q(0)});await w('list anon 403',D+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:q(100)});
+await w('write other 403',D+'/board/'+a.localId,{method:'PATCH',headers:h(b),body:doc(good)});await w('bad score 403',D+'/board/'+a.localId,{method:'PATCH',headers:h(a),body:doc({...good,s:9999999})});await w('level 99 403',D+'/board/'+a.localId,{method:'PATCH',headers:h(a),body:doc({...good,L:99,s:9900007})});await w('extra field 403',D+'/board/'+a.localId,{method:'PATCH',headers:h(a),body:doc({...good,e:'x'})});
+await w('accounts list 403',D+':runQuery',{method:'POST',headers:h(b),body:q(100).replace('board','players')});
+await w('delete 200',D+'/board/'+a.localId,{method:'DELETE',headers:h(a)});for(const x of[a,b]){const r=await au('delete',{idToken:x.idToken});R.push('del '+(r.error?r.error.message:'ok'));}
+}catch(x){R.push('ERR '+x);}o.textContent='DONE\n'+R.join('\n');})();
+</script>

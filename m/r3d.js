@@ -1,11 +1,13 @@
 // العرض: الساحة والأدوات ثلاثية الأبعاد بأسلوب مرسوم، والمقاتلون لقطات مرسومة (سبرايت)
-import {THREE,U} from './eng.js'; import {Props} from './props.js'; import {Live} from './live.js?v=f6cd134a';
+import {THREE,U} from './eng.js'; import {Props} from './props.js'; import {Live} from './live.js?v=33559c9f';
 export const WU=.00465; // متر لكل وحدة لعبة
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const D=6.7,HW=4.75,ZLO=-.60,ZHI=4.35,CY=1.3,TF=Math.tan(14*Math.PI/180);
 export const LIGHT={majlis:{b:-3.6,s:6},hall:{b:-6.1,s:8.6},street:{b:-4.95,s:0},pitch:{b:-11.3,s:0},...Object.fromEntries(['riffa','bab','tent','avenues','muharraq','ritz','qalat','fj'].map(k=>[k,{b:-4.3,s:0}]))};
 // خط الأفق بين السماء والبحر (من أسفل الصورة)
 const HZ={fj:.49,qalat:.494,avenues:.495,ritz:.494,muharraq:.3,bab:.3,riffa:.1};
+// حركة خلفيات الساحات: متوقفة بطلب صاحب اللعبة (true يرجعها)
+const MOVE=false;
 const BN={head:0,'hand.L':1,'hand.R':2,'toe.L':3,'toe.R':4,'f31.L':1,'f31.R':2};
 const sprMat=t=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide,uniforms:{t:{value:t},r:{value:new THREE.Vector4(0,0,1,1)},fl:{value:0},al:{value:1},gc:{value:new THREE.Color('#fff')},gk:{value:0},dk:{value:1}},vertexShader:'varying vec2 u;uniform vec4 r;void main(){u=vec2(r.x+uv.x*r.z,1.-(r.y+(1.-uv.y)*r.w));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D t;uniform float fl,al,gk,dk;uniform vec3 gc;void main(){vec4 c=texture2D(t,u);if(c.a<.01)discard;vec3 k=mix(c.rgb*dk,vec3(.90,.95,1.),fl);k=mix(k,gc*(.55+.6*dot(c.rgb,vec3(.33))),gk);gl_FragColor=vec4(k,c.a*al);}'});
 export class R3D{
@@ -20,7 +22,7 @@ export class R3D{
  trim(keep){const L=Object.entries(this.ch).filter(([k,e])=>k!==keep&&e.c&&!e.c.root.visible&&!(e.pin>performance.now())).sort((a,b)=>a[1].used-b[1].used);while(L.length>1){const [k,e]=L.shift();this.s.remove(e.c.root,e.c.blob);e.c.m.material.dispose();delete this.ch[k];if(!Object.values(this.ch).some(q=>q.id===e.id)){e.c.t.forEach(t=>t.dispose());delete this.tx[e.id];}}}
  get(id,slot){const e=this.ch[id+slot];if(e&&e.c){e.used=performance.now();return e.c;}return null;}
  hideAll(){for(const e of Object.values(this.ch))if(e.c){e.c.root.visible=false;e.c.blob.visible=false;}for(const g of this.gh)g.m.visible=false;}
- async setStage(id){this.stId=id;const L=LIGHT[id];if(!this.stages[id]){const t=await this.tl.loadAsync(this.base+`st/${id}.jpg`);t.colorSpace=THREE.NoColorSpace;t.anisotropy=4;const q=await this.tl.loadAsync(this.base+`st/${id}_m.jpg`).catch(()=>null);if(q){q.colorSpace=THREE.NoColorSpace;q.generateMipmaps=false;q.minFilter=q.magFilter=THREE.LinearFilter;}const m=new THREE.ShaderMaterial({uniforms:{t:{value:t},q:{value:q},dim:this.dim,tint:this.tint,T:this.sT,ex:this.sE,mo:{value:q?1:0},hz:{value:HZ[id]??-1}},side:THREE.DoubleSide,vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:`uniform sampler2D t,q;uniform float dim,T,hz,ex,mo;uniform vec3 tint;varying vec3 w;
+ async setStage(id){this.stId=id;const L=LIGHT[id];if(!this.stages[id]){const t=await this.tl.loadAsync(this.base+`st/${id}.jpg`);t.colorSpace=THREE.NoColorSpace;t.anisotropy=4;const q=MOVE?await this.tl.loadAsync(this.base+`st/${id}_m.jpg`).catch(()=>null):null;if(q){q.colorSpace=THREE.NoColorSpace;q.generateMipmaps=false;q.minFilter=q.magFilter=THREE.LinearFilter;}const m=new THREE.ShaderMaterial({uniforms:{t:{value:t},q:{value:q},dim:this.dim,tint:this.tint,T:this.sT,ex:this.sE,mo:{value:q?1:0},hz:{value:HZ[id]??-1}},side:THREE.DoubleSide,vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:`uniform sampler2D t,q;uniform float dim,T,hz,ex,mo;uniform vec3 tint;varying vec3 w;
 // الصورة نفسها، والقناع يحدد ما يتحرك فيها: نخيل، جمهور، غيوم، بحر، أعلام، أنوار
 void main(){float k=${D.toFixed(2)}/max(.2,${D.toFixed(2)}-w.z);vec2 p=vec2(w.x*k,${CY}+(w.y-${CY})*k);vec2 u=vec2((p.x+${HW})/${(2*HW).toFixed(2)},(p.y-(${ZLO}))/${(ZHI-ZLO).toFixed(3)});u=clamp(u,.002,.998);
 if(mo<.5){gl_FragColor=vec4(texture2D(t,u).rgb*dim*tint,1.);return;}
@@ -38,7 +40,7 @@ else c=texture2D(t,clamp(u+o,.002,.998)).rgb;
 float tw=sin(T*2.1+u.x*83.+u.y*57.)*.6+sin(T*5.3+u.x*131.)*.25+sin(T*13.+u.x*31.+u.y*19.)*.15;l+=b.r*(.17*tw+.03);
 c=c*l+c*b.r*max(0.,tw)*vec3(.20,.15,.06);
 gl_FragColor=vec4(c*dim*tint,1.);}`});
-   const g=new THREE.Group(),P=(w,h,x,y,z,rx,ry)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.set(rx,ry,0);g.add(o);};const b=L.b,sw=L.s;P(40,12-b,0,0,(12+b)/2,-Math.PI/2,0);P(sw?sw*2:60,24,0,12,b,0,0);if(sw){for(const s of[-1,1])P(6-b,24,s*sw,12,(6+b)/2,0,Math.PI/2);const top={majlis:4.4,hall:6.4}[id];P(40,6-b,0,top,(6+b)/2,-Math.PI/2,0);}this.stages[id]=g;const lv=g.live=new Live(id);g.add(lv.g);}
+   const g=new THREE.Group(),P=(w,h,x,y,z,rx,ry)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.set(rx,ry,0);g.add(o);};const b=L.b,sw=L.s;P(40,12-b,0,0,(12+b)/2,-Math.PI/2,0);P(sw?sw*2:60,24,0,12,b,0,0);if(sw){for(const s of[-1,1])P(6-b,24,s*sw,12,(6+b)/2,0,Math.PI/2);const top={majlis:4.4,hall:6.4}[id];P(40,6-b,0,top,(6+b)/2,-Math.PI/2,0);}this.stages[id]=g;const lv=g.live=new Live(MOVE?id:'-');g.add(lv.g);}
   if(this.stId!==id)return;this.stage.clear();this.stage.add(this.stages[id]);this.live=this.stages[id].live;}
  cell(m,ch,n){const f=ch.F[n]||ch.F.idle0,W=ch.S.meta.W,[x,y,w,h,k,ox,oy,,pg]=f,H=ch.S.meta.H[pg||0];m.material.uniforms.t.value=ch.t[pg||0];m.material.uniforms.r.value.set(x/W,y/H,w/W,h/H);m.scale.set(w*k,h*k,1);m.position.set(ox,oy,0);return f;}
  // وضع لقطة المقاتل في العالم

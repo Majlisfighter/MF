@@ -2,10 +2,10 @@
 const FDOC=(()=>{try{return window.frameElement&&window.frameElement.id==='mfi'?parent.document:document;}catch(e){return document;}})();
 const $=id=>document.getElementById(id), cv=$('cv'), cx=cv.getContext('2d');
 const VIEW={w:1280,h:720,s:1,cw:0,ch:0}; let MODE='load', T=0, G={mode:'cpu',a:0,b:2,lv:1,stage:0,step:0,auto:false}, CAM={x:0,z:1,y:0,kick:0}, RP=[{},{}], TOUCH=matchMedia('(pointer:coarse)').matches, vsT=0, demo=false, R3=null, WX={};
-const NF=ROSTER.length, IMG={}, img=u=>IMG[u]||(IMG[u]=(()=>{const i=new Image();i.src=u+'?v=83735a8d';return i;})()), ok=i=>i&&i.complete&&i.naturalWidth, port=f=>img(`p/${f.id}.webp`), art=f=>img(`a/${f.id}.webp`), stg=i=>img(`st/${STAGES[i].id}_t.jpg`);
+const NF=ROSTER.length, IMG={}, img=u=>IMG[u]||(IMG[u]=(()=>{const i=new Image();i.src=u+'?v=f6cd134a';return i;})()), ok=i=>i&&i.complete&&i.naturalWidth, port=f=>img(`p/${f.id}.webp`), art=f=>img(`a/${f.id}.webp`), stg=i=>img(`st/${STAGES[i].id}_t.jpg`);
 try{ Object.assign(G,JSON.parse(localStorage.mf||'{}')); const o=JSON.parse(localStorage.mfs||'null'); if(o) AU.on=o; G.a=G.a%NF|0;G.b=G.b%NF|0;G.lv=G.lv%4|0;G.stage=G.stage%NST|0;G.stage0=G.stage;G.mode='cpu'; }catch(e){}
 const save=()=>{try{localStorage.mf=JSON.stringify({a:G.a,b:G.b,lv:G.lv,stage:G.stage});localStorage.mfs=JSON.stringify(AU.on);}catch(e){}};
-function show(id){ if($('ask')) $('ask').hidden=true; document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id)); document.body.dataset.m=MODE; }
+function show(id){ if($('avp')) $('avp').hidden=true; if($('ask')) $('ask').hidden=true; document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id)); document.body.dataset.m=MODE; }
 // جودة تتكيّف مع قوة الجهاز
 let QUAL=TOUCH?.85:1,slowT=0,okT=0; function perf(dt){ if(document.hidden) return; if(dt>24&&dt<120) slowT++; else slowT=Math.max(0,slowT-.5); if(slowT>50&&QUAL>.42){ QUAL-=.14; LOWD=TOUCH||QUAL<.72; slowT=0; layout(); } }
 const quality=()=>{};
@@ -238,7 +238,7 @@ const dropSync=()=>{ for(const [id,v] of[['oLv',G.lv],['oTm',OPT.tm],['oRd',OPT.
 for(const [id,L,set] of[['oLv',LEVELS.map((l,i)=>[i,l.n]),v=>{G.lv=v;save();if(MODE==='pick')refresh();}],['oTm',[[60,'٦٠'],[99,'٩٩'],[120,'١٢٠']],v=>OPT.tm=v],['oRd',[[1,'جولة'],[2,'جولتين'],[3,'٣ جولات']],v=>OPT.rd=v],['oFx',[[0,'هادئة'],[1,'عادية'],[2,'قوية']],v=>OPT.fx=v],['oVb',[[1,'شغّال'],[0,'مطفي']],v=>OPT.vb=v]]) for(const [v,t] of L){ const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitemradio');b.dataset.v=v;b.textContent=t;b.onclick=()=>{sfx('click');set(v);try{localStorage.mfo=JSON.stringify(OPT);}catch(e){}dropSync();};$(id).append(b); }
 function togglePause(){ if(MODE!=='fight') return; const op=$('drop').hidden; if(!netish()){ paused=op; } if(op) dropOpen($('pz')); else dropClose(); }
 function closeDrop(){ if(MODE==='fight') togglePause(); else dropClose(); }
-function goBack(){ dropClose(); if(MODE==='pick'||MODE==='net'||$('help').classList.contains('on')||$('lobby').classList.contains('on')||$('medals').classList.contains('on')) document.querySelector('.scr.on [data-back]')?.click(); else toMenu(); }
+function goBack(){ dropClose(); if(!$('avp').hidden){ avClose(); return; } if(MODE==='pick'||MODE==='net'||$('help').classList.contains('on')||$('lobby').classList.contains('on')||$('medals').classList.contains('on')) document.querySelector('.scr.on [data-back]')?.click(); else toMenu(); }
 function exitGame(){ dropClose(); watchStop(); lobbyLeave(); if(NET.on) netLeave(); MODE='bye';paused=false;S=null;if(R3)R3.hideAll(); music(null); try{ if(FDOC.fullscreenElement) FDOC.exitFullscreen(); }catch(e){} show('bye'); layout(); if(AU.ctx) setTimeout(()=>MODE==='bye'&&AU.ctx.suspend(),900); try{ window.close(); }catch(e){} }
 // رجوع خطوة واحدة، وخروج من اللعبة. أثناء النزال نسأل أولًا
 let ASK=null; const askClose=()=>{ $('ask').hidden=true; ASK=null; };
@@ -297,7 +297,7 @@ let POSTER=[0,1]; const TIPS=['نسخّن الكرك…','نفرش السجاد�
 const until=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]), im=u=>new Promise(r=>{const i=img(u);if(i.complete)return r();i.onload=i.onerror=r;});
 async function boot(){ const i=Math.random()*NF|0; POSTER=[i,(i+1+(Math.random()*(NF-1)|0))%NF]; layout(); const bar=p=>$('bar').firstChild.style.width=p*100+'%'; await until(Promise.all(['40px Lalezar','500 16px Tajawal','800 16px Tajawal'].map(f=>document.fonts.load(f,'شاي MAJLIS'))),4000); await until(Promise.all([im('st/title.jpg'),im('st/logo.webp')]),6000); T=0; requestAnimationFrame(frame);
   let n=0; const tick=setInterval(()=>{$('tip').textContent=TIPS[++n%TIPS.length];},900), t0=performance.now(); let bad='';
-  try{ const m=await (window.R3Mod||import('../m/r3d.js?v=83735a8d')); bar(.3); WX={THREE:m.THREE,WU:m.WU}; R3=new m.R3D($('gl'),{alpha:true}); layout(); }catch(e){ console.error(e); bad='جهازك أو المتصفح ما يدعم الرسم ثلاثي الأبعاد (WebGL). جرّب متصفحًا أحدث.'; }
+  try{ const m=await (window.R3Mod||import('../m/r3d.js?v=f6cd134a')); bar(.3); WX={THREE:m.THREE,WU:m.WU}; R3=new m.R3D($('gl'),{alpha:true}); layout(); }catch(e){ console.error(e); bad='جهازك أو المتصفح ما يدعم الرسم ثلاثي الأبعاد (WebGL). جرّب متصفحًا أحدث.'; }
   if(!bad){ const J=[()=>R3.load(ROSTER[G.a].id,0),()=>{if(!stOpen(G.stage))G.stage=0;return R3.setStage(ST());},()=>Promise.all(ROSTER.map(f=>im(`p/${f.id}.webp`))),()=>Promise.all(STAGES.slice(0,4).map(s=>im(`st/${s.id}_t.jpg`)))]; let d=0; await until(Promise.all(J.map(j=>j().catch(e=>console.error(e)).then(()=>bar(.3+.7*(++d)/J.length)))),25000); const w=2600-(performance.now()-t0); if(w>0&&!/fast/.test(location.hash)) await new Promise(r=>setTimeout(r,w)); }
   clearInterval(tick); if(bad){ $('tip').textContent=bad; return; } $('bar').style.display='none';$('tip').textContent='كل شي جاهز… باقي الطراق';$('go').style.display='block';$('go').focus({preventScroll:true}); $('go').onclick=()=>{ auInit(); goFull();MODE='menu';show('menu');music('menu');clip('title');sfx('ok');lbJoin();histOn(); }; }
 boot();

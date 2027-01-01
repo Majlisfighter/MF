@@ -29,7 +29,11 @@ function lbCheck(){ if(LB.out){ const p=LB.list.find(q=>q.id===LB.out.id); if(!p
 function lbBusy(v){ if(!LB.on||LB.busy===v) return; LB.busy=v; if(v){ LB.out=null; clearTimeout(LB.tm); lbHide(); } lbPush(); }
 function lbScore(win){ if(!LB.on) return; win?LB.w++:LB.l++; lbSave(); lbPush(); }
 $('lname').oninput=()=>{ LB.name=$('lname').value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,14); lbSave(); clearTimeout(LB.nt); LB.nt=setTimeout(()=>{lbPush();lbDraw();},350); };
-$('lch').onclick=()=>{ sfx('click'); LB.av=(LB.av+1)%NF; $('lav').src=`p/${ROSTER[LB.av].id}.webp`; lbSave(); lbPush(); lbDraw(); };
+// اختيار صورة اللاعب: كل الصور في شاشة واحدة
+function avSet(i){ LB.av=i; const u=`p/${ROSTER[i].id}.webp`; for(const k of['lav','mdAv','acAv','acNv']) $(k).src=u; lbSave(); lbPush(); lbDraw(); }
+function avClose(){ $('avp').hidden=true; if(avOpen.f&&avOpen.f.isConnected) avOpen.f.focus({preventScroll:true}); }
+function avOpen(){ sfx('click'); avOpen.f=document.activeElement; $('avg').replaceChildren(...ROSTER.map((f,i)=>{ const b=document.createElement('button'),m=new Image(),t=document.createElement('b'); b.type='button'; b.setAttribute('aria-pressed',i===LB.av); m.alt=''; m.draggable=false; m.src=`p/${f.id}.webp`; t.textContent=f.name; b.append(m,t); b.onclick=()=>{ sfx('ok'); avSet(i); avClose(); }; return b; })); $('avp').hidden=false; const s=$('avg').querySelector('[aria-pressed=true]'); if(s){ s.scrollIntoView({block:'nearest'}); s.focus({preventScroll:true}); } }
+for(const k of['lch','mdAvB','acAvB','acNvB']) $(k).onclick=avOpen; $('avx').onclick=()=>{ sfx('click'); avClose(); }; $('avp').onclick=e=>{ if(e.target===$('avp')) avClose(); };
 $('lquick').onclick=()=>{ const L=LB.list.filter(p=>!p.s); if(L.length){ sfx('ok'); lbAsk(L[Math.random()*L.length|0]); } };
 $('iyes').onclick=()=>{ sfx('ok'); lbYes(); }; $('ino').onclick=()=>{ sfx('click'); if(LB.inv) LB.no=LB.inv.code; lbHide(); lbPush(); };
 addEventListener('pagehide',()=>{ if(LB.room) LB.room.leave().catch(()=>{}); });

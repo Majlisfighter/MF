@@ -15,7 +15,6 @@ const CARS=[
 const carNow=()=>CARS[PL.cr%CARS.length], cimg=id=>img('y/c_'+id+'.webp');
 // سيارة تُرسم بعرض w وعجلاتها على y، ووجهها إلى dir
 function carDraw(c,k,x,y,w,dir,bob=0){ const I=cimg(k.id); if(!ok(I)) return false; const h=w*I.naturalHeight/I.naturalWidth; c.save(); c.translate(x,y); c.fillStyle='rgba(6,4,14,.42)'; c.beginPath(); c.ellipse(0,-h*.06,w*.5,h*.14,0,0,7); c.fill(); c.scale((dir>0)===!!k.fl?1:-1,1); c.drawImage(I,-w/2,-h-bob,w,h); c.restore(); return true; }
-const PPQ=[[0,123],[127,105],[236,105],[345,109],[458,94]];
 /* ---- الكراج ---- */
 function garOpen(){ MODE='menu'; show('gar'); layout(); garDraw(); }
 function garDraw(){ const k=carNow(),st=(n,v)=>{ const d=mdEl('div'); d.append(mdEl('span','',n),mdEl('b','','★'.repeat(v)+'☆'.repeat(5-v))); return d; }; $('gaP').style.backgroundImage=`url(y/g_${k.id}.webp)`; $('gaN').textContent=k.n; $('gaS').replaceChildren(mdEl('em','',k.t),st('السرعة',k.s),st(k.o?'الطرق الوعرة':'التحكم',k.o||k.h),st('المتانة',k.d),mdEl('p','',k.sp)); $('gaL').replaceChildren(...CARS.map((q,i)=>{ const b=mdEl('button',i===PL.cr%CARS.length?'on':''),m=new Image(); m.alt=q.n; m.src=`y/c_${q.id}.webp`; b.append(m); b.onclick=()=>{ sfx('click'); PL.cr=i; garDraw(); }; return b; })); $('gaL').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'}); }

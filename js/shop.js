@@ -1,0 +1,58 @@
+/* ============ المتجر: ملابس وأسلحة وقفازات وتطوير القاضية، بالعملات والأحجار من طور القصة ============ */
+// k النوع، p السعر، v الزيادة، bs عدد الزعماء المطلوب، lv المستوى المطلوب
+const SHI=[
+ {id:'skew', k:'w',n:'سيخ المشويات الفولاذي',p:1600,v:.10},
+ {id:'staff',k:'w',n:'عصا الرحالة',p:2400,v:.12,r:36},
+ {id:'wrench',k:'w',n:'مفتاح الصيانة الثقيل',p:3200,v:.15},
+ {id:'dallah',k:'w',n:'دلة القهوة التراثية',p:3500,v:.17},
+ {id:'fish', k:'w',n:'سمكة الحراشف الذهبية',p:4200,v:.20,lv:3},
+ {id:'skh',  k:'w',n:'خنجر التراث الفضي',p:4000,v:.20,bs:2},
+ {id:'fball',k:'w',n:'كرة اللهب النارية',p:4200,v:.22,lv:5,fx:1},
+ {id:'cleav',k:'w',n:'ساطور الشاورما الحارق',p:4800,v:.24,bs:3,fx:1},
+ {id:'khan', k:'w',n:'الخنجر الذهبي التراثي',p:5500,v:.27,bs:4},
+ {id:'blade',k:'w',n:'خنجر البطولة الفولاذي',p:6500,v:.31,bs:6},
+ {id:'sword',k:'w',n:'سيف البطولة',p:7500,v:.36,bs:8,r:30},
+ {id:'b_her',k:'c',n:'البشت التراثي المطرّز',p:2600,v:.08,c:['#4a3a34','#1f1715','#c8402e','#efe6d6']},
+ {id:'b_war',k:'c',n:'رداء المحارب التراثي',p:3200,v:.11,c:['#3a3a3e','#131317','#a8803a']},
+ {id:'b_gold',k:'c',n:'بشت المحارب الذهبي',p:5400,v:.15,bs:3,c:['#33302e','#0f0d0e','#f0b93a']},
+ {id:'b_cel',k:'c',n:'بشت المناسبات الذهبي',p:5500,v:.16,lv:5,c:['#fff6de','#cdbb92','#e0a42a']},
+ {id:'b_roy',k:'c',n:'البشت الملكي الفاخر',p:6800,v:.20,bs:6,c:['#5a2536','#1e0a14','#ffcf4a']},
+ {id:'b_nak',k:'c',n:'رداء النوخذة الأسطوري',p:8500,v:.25,bs:8,c:['#2b4a8c','#0d1a3c','#ffc23a']},
+ {id:'g_wrap',k:'g',n:'لفافات قتال اليدين',p:1400,v:.10},
+ {id:'g_lea',k:'g',n:'قفازات جلدية مقواة',p:1600,v:.14},
+ {id:'g_box',k:'g',n:'قفازات ملاكمة',p:2400,v:.18,lv:2},
+ {id:'g_brs',k:'g',n:'لفافات النحاس المسننة',p:3800,v:.23,bs:2},
+ {id:'g_arm',k:'g',n:'قفازات القتال المدعمة',p:6000,v:.30,bs:5}];
+const SHM=Object.fromEntries(SHI.map(i=>[i.id,i])), MXU=5, SHK={c:'الملابس',w:'الأسلحة',g:'القفازات',s:'القاضية'};
+const own=id=>PL.sh.o[id]|0, eqd=k=>{ const i=SHM[PL.sh[k]]; return i&&i.k===k&&own(i.id)?i:null; };
+const shOpen=i=>(i.lv||1)<=plv()&&(i.bs||0)<=sbN(), shWhy=i=>i.bs>sbN()?'يفتح بعد هزيمة '+arN(i.bs)+' زعماء (هزمت '+arN(sbN())+')':'يفتح في المستوى '+arN(i.lv);
+const shVal=i=>i.v*(1+.18*(Math.max(1,own(i.id))-1)), upCost=i=>Math.round(i.p*.22*own(i.id)/50)*50;
+const pct=v=>arN(Math.round(v*100))+'٪', shTx=i=>({w:'قوة الضربات +',c:'يخفف الضرر ',g:'الطاقة أسرع +'}[i.k])+pct(shVal(i));
+const suL=id=>PL.sh.s[id]|0, suMul=id=>1+.10*suL(id), suCost=l=>[600+500*l,l+1];
+// القيم التي يقرأها القتال
+const GB={w:()=>{const i=eqd('w');return i?1+shVal(i):1;},r:()=>{const i=eqd('w');return i?14+(i.r||0):0;},c:()=>{const i=eqd('c');return i?1/(1+shVal(i)):1;},g:()=>{const i=eqd('g');return i?1+shVal(i):1;},eq:()=>({w:eqd('w'),c:eqd('c'),g:eqd('g')})};
+const coinAdd=n=>{ PL.co=Math.min(999999,PL.co+Math.round(n)); };
+/* ---- رسم الأغراض على المقاتل: المقاتل نفسه لا يتغير، والغرض يلحق يده أو كتفه ---- */
+const gimg=id=>img('y/w_'+id+'.webp');
+const frJ=(id,n)=>{ const S_=(SHT[id]||{}).v; return S_&&(S_.meta.f[n]||S_.meta.f.idle0)[7]; };
+function gBack(c,id,n,s,g,vx=0){ const k=g.c; if(!k) return; const J=frJ(id,n); if(!J) return; const h=J[0],fx=(J[3][0]+J[4][0])/2,fy=Math.min(J[3][1],J[4][1])-.1,dx=h[0]-fx,dy=h[1]-fy,L=Math.hypot(dx,dy); if(L<.75) return; const a=cl(Math.atan2(dx,dy),-1.7,1.7),[A,B,Tr,P2]=k.c,z=s*L/1.66/100; c.save(); c.translate(fx*s,-fy*s); c.rotate(a); c.scale(z,z); const t=T*.07,w=i=>Math.sin(t+i*.9)*6,bl=-cl(Math.abs(vx)*5,0,52),y0=-139;
+  const p=new Path2D(); p.moveTo(14,y0+2); p.bezierCurveTo(-26,y0,-44,y0+22,-56+bl*.3,-70); p.bezierCurveTo(-62+bl*.6+w(0),-44,-70+bl+w(1),-24,-76+bl+w(1.4),-10+w(2)*.4+bl*-.12); p.quadraticCurveTo(-50+bl*.8,2+w(2.4)*.5,-24+bl*.5,-8+w(1)*.4); p.quadraticCurveTo(4,0,34+w(.5)*.4,-9); p.bezierCurveTo(40,-50,38,-100,30,y0+6); p.closePath(); c.lineJoin='round'; c.lineWidth=5; c.strokeStyle='#14101c'; c.stroke(p); c.fillStyle=lg(c,-76,0,40,0,[0,B],[.45,A],[1,B]); c.fill(p); c.save(); c.clip(p); c.strokeStyle=Tr; c.lineWidth=9; const e=new Path2D(); e.moveTo(-30,y0-2); e.bezierCurveTo(-44,y0+22,-56+bl*.3,-76,-58+bl*.3,-70); e.bezierCurveTo(-62+bl*.6+w(0),-44,-70+bl+w(1),-24,-77+bl+w(1.4),-9+bl*-.12); e.quadraticCurveTo(-50+bl*.8,3+w(2.4)*.5,-24+bl*.5,-7+w(1)*.4); e.quadraticCurveTo(4,1,35,-8); c.stroke(e); if(P2){ c.setLineDash([5,6]); c.strokeStyle=P2; c.lineWidth=3.5; c.stroke(e); c.setLineDash([]); } c.strokeStyle='rgba(0,0,0,.28)'; c.lineWidth=3; for(const q of[-.55,-.2,.15]){ c.beginPath(); c.moveTo(q*30-6,y0+20); c.quadraticCurveTo(q*60-14+bl*.2,-70,q*92-12+bl*.5+w(q*3),-4); c.stroke(); } c.restore(); c.restore(); }
+function gFront(c,id,n,s,g){ const J=frJ(id,n); if(!J||!g.w&&!g.g) return; const h=J[0],sh=[h[0]*.9,h[1]-.33],hit=/^(s[kpu]\d|[lhc][pku][4567]|fb|jp)/.test(n),low=/^(lie|air|getup)/.test(n); const dr=(I,p,a,W,ox)=>{ if(!ok(I)) return; const H=W*I.naturalHeight/I.naturalWidth; c.save(); c.translate(p[0]*s,-p[1]*s); c.rotate(a); c.imageSmoothingQuality='high'; c.drawImage(I,-W*ox,-H/2,W,H); c.restore(); };
+  if(g.w){ const H=J[1],I=gimg(g.w.id),q=g.w.id,a=hit?Math.atan2(-(H[1]-sh[1]),H[0]-sh[0]):low?-.3:-1.05+.05*Math.sin(T*.08); if(g.w.fx){ const G=gspr('#ff8a2a'),r=s*(.34+.04*Math.sin(T*.4)); c.save(); c.globalCompositeOperation='lighter'; c.globalAlpha=.55; const x=(H[0]+Math.cos(a)*.22)*s,y=-(H[1]-Math.sin(a)*.22)*s; c.drawImage(G,x-r,y-r,r*2,r*2); c.restore(); } if(q==='fball') dr(I,[H[0]+.05,H[1]+.06],hit?T*.3:0,s*.44,.5); else if(q==='dallah') dr(I,[H[0]+.07,H[1]+.05],hit?a*.6+.3:0,s*.40,.36); else dr(I,H,a,s*{staff:1.15,sword:.95,wrench:.72,fish:.72,skew:.82,cleav:.66}[q]||s*.70,q==='staff'?.3:q==='fish'?.2:.13); }
+  if(g.g) for(const i of[2,1]){ const H=J[i],a=Math.atan2(-(H[1]-sh[1]),H[0]-sh[0]); dr(gimg(g.g.id),H,cl(a,-1.2,1.2),s*.25,.5); } }
+/* ---- صفحة المتجر ---- */
+let shTab='w',shSel=null,shFr='menu',shRaf=0,shT=0,shMsg='';
+function shopOpen(){ shFr=MODE==='smap'?'map':'menu'; if(shFr==='map'){ MODE='menu'; SM.keep=1; } stHide(); getSheet('',HB().id).catch(()=>{}); shSel=null; shMsg=''; show('shop'); layout(); shDraw(); cancelAnimationFrame(shRaf); shT=0; shLoop(); }
+function shopClose(){ cancelAnimationFrame(shRaf); shRaf=0; if(shFr==='map'){ shFr='menu'; stMap(); } else toMenu(); }
+function shLoop(){ if(!$('shop').classList.contains('on')){ shRaf=0; return; } shRaf=requestAnimationFrame(shLoop); if(++shT%2) return; const m=$('shC'),c=m.getContext('2d'),w=m.width,h=m.height,id=HB().id,I=yimg('shop'); c.clearRect(0,0,w,h); if(ok(I)){ const q=Math.max(w/I.naturalWidth,h/I.naturalHeight); c.drawImage(I,(w-I.naturalWidth*q)/2,h-I.naturalHeight*q,I.naturalWidth*q,I.naturalHeight*q); } const q=shT%420,hitN=q>300&&q<372,atk=['lp0','lp1','lp2','lp3','sk0','sk0','sk0','sk0','lp7','lp8'],S_=(SHT[id]||{}).v; let n='idle'+((shT/7|0)%12); if(hitN) n=atk[Math.min(9,(q-300)/7.2|0)]; if(S_&&!(n in S_.meta.f)) n='idle0'; const s=h*.40,g=GB.eq(); if(shSel&&shTab!=='s') g[shSel.k]=shSel; c.save(); c.translate(w*.5,h*.842); c.fillStyle='rgba(4,8,20,.45)'; c.beginPath(); c.ellipse(0,0,s*.55,s*.1,0,0,7); c.fill(); gBack(c,id,n,s,g,hitN?6:0); drawSpr(c,id,n,0,0,s,1,{nosh:1}); gFront(c,id,n,s,g); c.restore(); }
+function shDraw(){ $('shCo').textContent=arN(PL.co.toLocaleString('en').replace(/,/g,'٬')); $('shGm').textContent=arN(PL.gm); $('shN').textContent=HB().name; document.querySelectorAll('#shT button').forEach(b=>{ const k=b.dataset.t; b.setAttribute('aria-pressed',k===shTab); b.onclick=()=>{ sfx('click'); shTab=k; shSel=null; shMsg=''; shDraw(); }; });
+  const G_=$('shG'),top=G_._t===shTab?G_.scrollTop:0; G_._t=shTab; const L=shTab==='s'?ROSTER.map(f=>{ const l=suL(f.id),b=mdEl('button','it su'+(f.id===HB().id?' on':'')),i=new Image(); i.alt='';i.loading='lazy';i.src=`p/${f.id}.webp`; b.append(i,mdEl('b','',f.name),mdEl('small','','القاضية '+arN(l)+' من '+arN(MXU))); const u=mdEl('u'); for(let k=0;k<MXU;k++) u.append(mdEl('i',k<l?'y':'')); b.append(u); b.onclick=()=>{ sfx('click'); G.a=ROSTER.indexOf(f); getSheet('',f.id).catch(()=>{}); save(); shMsg=''; shDraw(); }; return b; }):SHI.filter(i=>i.k===shTab).sort((a,b)=>a.p-b.p).map(i=>{ const o=own(i.id),op=shOpen(i),e=PL.sh[i.k]===i.id,b=mdEl('button','it'+(e?' eq':'')+(!op&&!o?' lk':'')+(shSel===i?' on':'')),m=new Image(); m.alt='';m.src=`y/i_${i.id}.webp`; b.append(m,mdEl('b','',i.n),mdEl('small','',o?(e?'لابسه':'عندك')+(o>1?' • تطوير '+arN(o):''):op?arN(i.p.toLocaleString('en').replace(/,/g,'٬'))+' عملة':shWhy(i).replace(/ \(.*/,''))); b.onclick=()=>{ sfx('click'); shSel=i; shMsg=''; shDraw(); }; return b; }); G_.replaceChildren(...L); G_.scrollTop=top;
+  const t=$('shD'),B=$('shB'); t.replaceChildren(); B.replaceChildren(); const bt=(x,fn,r,dis)=>{ const b=mdEl('button',r?'r':''); b.append(mdEl('span','',x)); b.disabled=!!dis; b.onclick=fn; B.append(b); }, msg=x=>{ shMsg=x; sfx('tick'); shDraw(); }, pay=n=>{ if(PL.co<n){ msg('ناقصك '+arN(n-PL.co)+' عملة. اجمعها من طور القصة والكنوز.'); return false; } PL.co-=n; return true; }, done=x=>{ sfx('shine'); buzz(40); plSave(); shMsg=x; shDraw(); };
+  if(shTab==='s'){ const f=HB(),l=suL(f.id); t.append(mdEl('b','',f.sup),mdEl('span','',shMsg||(l?'القوة الحالية +'+pct(.1*l)+'. ':'')+(l<MXU?'كل تطوير يزيد قوة القاضية ١٠٪':'وصلت أعلى تطوير'))); if(l<MXU){ const [c,g]=suCost(l); bt('طوّر: '+arN(c)+' عملة + '+arN(g)+(g===1?' حجر':' أحجار'),()=>{ if(PL.gm<g){ msg('ناقصك '+arN(g-PL.gm)+' من أحجار القوة. دوّر الكنوز في الخريطة.'); return; } if(!pay(c)) return; PL.gm-=g; PL.sh.s[f.id]=l+1; done('صارت القاضية أقوى!'); },1); } return; }
+  const i=shSel; if(!i){ t.append(mdEl('b','',SHK[shTab]),mdEl('span','','اختر غرض تشوفه على مقاتلك')); return; } const o=own(i.id),e=PL.sh[i.k]===i.id; t.append(mdEl('b','',i.n),mdEl('span','',shMsg||shTx(i)+(o&&o<MXU?' • التطوير الجاي '+pct(i.v*(1+.18*o)):'')));
+  if(!o){ if(!shOpen(i)){ t.lastChild.textContent=shTx(i)+' • '+shWhy(i); bt('مقفول',null,0,1); } else bt('اشترِ بـ '+arN(i.p)+' عملة',()=>{ if(!pay(i.p)) return; PL.sh.o[i.id]=1; PL.sh[i.k]=i.id; done('مبروك! لبسته على طول.'); },1); } else { bt(e?'انزعه':'البسه',()=>{ PL.sh[i.k]=e?'':i.id; sfx('ok'); plSave(); shMsg=''; shDraw(); },!e); if(o<MXU) bt('طوّر: '+arN(upCost(i))+' عملة',()=>{ if(!pay(upCost(i))) return; PL.sh.o[i.id]=o+1; done('تطوّر إلى '+arN(o+1)+' من '+arN(MXU)+'!'); },e); } }
+const shSw=d=>{ G.a=(G.a+d+NF)%NF; sfx('click'); getSheet('',HB().id).catch(()=>{}); save(); shMsg=''; shDraw(); }; $('shP').onclick=()=>shSw(-1); $('shX').onclick=()=>shSw(1); $('shopB').onclick=()=>{ sfx('click'); shopClose(); };
+/* ---- كنوز الخريطة: اثنا عشر صندوقًا مدفونًا ---- */
+const TRS=[[520,345],[575,420],[655,470],[770,400],[985,330],[870,170],[545,560],[655,700],[800,690],[545,870],[735,930],[690,1090]];
+function treasAt(x,y){ for(let i=0;i<TRS.length;i++) if(!(PL.tr>>i&1)&&Math.hypot(TRS[i][0]-x,TRS[i][1]-y)<17) return i; return -1; }
+function treasGet(i){ PL.tr|=1<<i; const c=300+((i*137)%7)*60, g=1+(i%4===0?1:0); coinAdd(c); PL.gm+=g; const N=mdCheck(); sfx('shine'); sfx('crowd'); const n=TRS.length-TRS.filter((_,k)=>PL.tr>>k&1).length; stCard('لقيت كنز!',['+'+arN(c)+' عملة','+'+arN(g)+(g===1?' حجر قوة':' أحجار قوة')+' لتطوير القاضية',n?'باقي في الخريطة '+arN(n):'جمعت كل الكنوز! بترجع كنوز جديدة.',...N.map(m=>'وسام جديد: '+m.n)],[['كمّل',null,1],['المتجر',shopOpen]],(q,w,h)=>{ q.save(); q.fillStyle=lg(q,0,0,0,h,[0,'#6a3a10'],[1,'#1c0c20']); rr(q,0,0,w,h,16); q.fill(); const I=obImg('chest'),z=w*.8/I.width; q.globalCompositeOperation='lighter'; const s=gspr('#ffd23a'); q.drawImage(s,-30,0,w+60,w+60); q.globalCompositeOperation='source-over'; q.drawImage(I,w*.1,h*.42,I.width*z,I.height*z); q.restore(); }); if(!n) PL.tr=0; }

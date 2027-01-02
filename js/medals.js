@@ -1,5 +1,6 @@
 /* ---- الأوسمة: أهداف تُجمع، ولا ترفع المستوى ---- */
 // d: بيانات النزال {on أونلاين، st إحصاءات الفائز، hp، lv، champ}
+const bitN=v=>{ let n=0; for(;v;v&=v-1) n++; return n; };
 const MEDALS=[
  {id:'star2',  n:'أول فوز',        g:'افز بأول نزال',                         c:()=>[PL.w,1]},
  {id:'star',   n:'محترف السلاسل',  g:'٥ ضربات متتالية في نزال تفوز فيه',        c:()=>[PL.mx,5]},
@@ -43,11 +44,18 @@ const MEDALS=[
  {id:'bt5',  n:'صيّاد الوحوش',    g:'افز على الكمبيوتر بمستوى «وحش» ٥ مرات',   c:()=>[PL.bt,5]},
  {id:'ngt',  n:'سهران المجلس',    g:'افز بنزال بعد نص الليل',                  c:()=>[PL.ng,1]},
  {id:'dy3',  n:'وفي للمجلس',      g:'العب في ٣ أيام مختلفة',                   c:()=>[PL.dy.length,3]},
- {id:'dy7',  n:'راعي المجلس',     g:'العب في ٧ أيام مختلفة',                   c:()=>[PL.dy.length,7]}];
+ {id:'dy7',  n:'راعي المجلس',     g:'العب في ٧ أيام مختلفة',                   c:()=>[PL.dy.length,7]},
+ {id:'sb1',  n:'أول زعيم',        g:'اهزم زعيم عصابة في طور القصة',            c:()=>[bitN(PL.sb),1]},
+ {id:'sb6',  n:'مفتاح الوكر',     g:'اهزم ٦ زعماء وافتح الوكر',                c:()=>[bitN(PL.sb),6]},
+ {id:'sk100',n:'منظّف الفرجان',   g:'طيّح ١٠٠ من رجال العصابات',               c:()=>[PL.sk,100]},
+ {id:'so50', n:'كسّار الطاولات',  g:'كسّر ٥٠ غرض في الشوارع',                  c:()=>[PL.so,50]},
+ {id:'tr1',  n:'صاحب الكنز',      g:'لقّ أول كنز في خريطة البحرين',            c:()=>[PL.tr?1:0,1]},
+ {id:'sh5',  n:'زبون المتجر',     g:'اشترِ ٥ أغراض من المتجر',                 c:()=>[Object.keys(PL.sh.o).length,5]},
+ {id:'sb10', t:1,n:'كأس بطل البحرين', g:'اهزم كل الزعماء واقضِ على العقرب',    c:()=>[bitN(PL.sb),10]}];
 const mdOk=m=>!!PL.m[m.id], mdImg=m=>m.img||`st/md_${m.i||m.id}.webp`;
 function mdCheck(){ const A=[]; for(let i=0;i<4;i++){ const N=MEDALS.filter(m=>{ if(mdOk(m)) return false; const [a,b]=m.c(); return a>=b; }); if(!N.length) break; for(const m of N){ PL.m[m.id]=1; A.push(m); } } plSave(); return A; }
 // يُنادى عند نهاية كل نزال محسوب
-function winDone(won,d){ const l0=plv(),s=d.st||{}; { const t=new Date(),k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(); if(!PL.dy.includes(k)) PL.dy.push(k); if(won&&t.getHours()<4) PL.ng=1; } PL.sp+=s.sup|0; PL.et+=s.esc|0; PL.pt+=s.par|0; PL.fn++; PL.cf++; if(won) PL.cw++;
+function winDone(won,d){ const l0=plv(),s=d.st||{}; if(!d.story) PL.co=Math.min(999999,PL.co+(won?120:30)); { const t=new Date(),k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(); if(!PL.dy.includes(k)) PL.dy.push(k); if(won&&t.getHours()<4) PL.ng=1; } PL.sp+=s.sup|0; PL.et+=s.esc|0; PL.pt+=s.par|0; PL.fn++; PL.cf++; if(won) PL.cw++;
   if(won){ PL.w++; PL.cs++; PL.bs=Math.max(PL.bs,PL.cs); if(d.on) PL.ow++; if(!PL.fs.includes(d.id)) PL.fs.push(d.id); if(d.sg&&!PL.sg.includes(d.sg)) PL.sg.push(d.sg); PL.mx=Math.max(PL.mx,s.max|0); PL.pa=Math.max(PL.pa,s.par|0); PL.em=Math.max(PL.em,s.esc|0); const v=s.mv|0,n=[0,1,2,3].filter(i=>v>>i&1).length; if(n) PL.vw++; PL.va=Math.max(PL.va,n); if(v&8) PL.lg++; if(d.hp>=HPMAX*.8) PL.hp=1; if(d.hp>0&&d.hp<=HPMAX*.15) PL.cb++; if(d.cl) PL.cl++; if(d.beast) PL.bt++; if(d.champ) PL.ch++; } else PL.cs=0;
   if(chUp()) PL.cf=PL.cw=0; const N=mdCheck(),l1=plv(); return {N,up:l1>l0?l1:0,l0}; }
 let mdQ=[]; const mdNext=()=>{ const m=mdQ.shift(),e=$('mdpop'); if(!m||MODE!=='res'){ mdQ=[]; e.hidden=true; return; } e.querySelector('img').src=mdImg(m); e.querySelector('h2').textContent=m.n; e.querySelector('p').textContent=m.g; e.querySelector('b').textContent=m.b||'جمعت '+arN(MEDALS.filter(mdOk).length)+' من '+arN(MEDALS.length); e.querySelector('small').textContent=m.s||(m.t?'كأس جديد!':'وسام جديد!'); e.hidden=false; const k=e.firstElementChild; k.style.animation='none'; void k.offsetWidth; k.style.animation=''; sfx('shine'); buzz([60,50,90]); clearTimeout(mdNext.t); mdNext.t=setTimeout(mdNext,3000); };

@@ -82,7 +82,7 @@ function startSuper(a,o,v=1){ const y0=v===5?a.y:0; S.st[a.i].sup++; if(v>2) S.s
 const REACH={ras:430,khashm:400,lawyer:390,eyes:450,sambas:420,zalfan:410,aiban:430,sajjari:440,stayer:400,jason:440,banoosh:440,taweel:440,rayyes:390,jaber:420,muq:440,khalifa:420,qarm:470,ameen:470};
 function whiff(a,d){ const u=S.sup; if(!u.miss){ u.miss=1; S.st[d.i].esc++; onFx('whiff',d,a); meter2(d,140); } }
 const meter2=(f,v)=>{f.m=Math.min(MMAX,f.m+v);};
-function supHit(a,d,dmg,o={}){ const u=S.sup; if(u.miss) return; if(u.hits===0&&(Math.abs(d.x-a.x)>(o.reach??(u.v===2?9999:REACH[a.c.id]))||d.y<(o.air??-9999)||d.st==='lie'||d.st==='getup')){ whiff(a,d); return; } if(u.hits===0) u.blk=canBlock(d,null)&&!o.ub; u.hits++; const y=o.y??-230, x=d.x+(o.dx||0);
+function supHit(a,d,dmg,o={}){ const u=S.sup; if(a.sx) dmg=Math.round(dmg*a.sx); if(u.miss) return; if(u.hits===0&&(Math.abs(d.x-a.x)>(o.reach??(u.v===2?9999:REACH[a.c.id]))||d.y<(o.air??-9999)||d.st==='lie'||d.st==='getup')){ whiff(a,d); return; } if(u.hits===0) u.blk=canBlock(d,null)&&!o.ub; u.hits++; const y=o.y??-230, x=d.x+(o.dx||0);
   if(u.blk){ d.hp=Math.max(1,d.hp-Math.round(dmg*.28)); if(d.hp<1)d.hp=1; setSt(d,'block'); d.bs=18; d.vx=a.dir*(o.last?8:2); S.freeze=4; onFx('block',d,x,y); return; }
   damage(a,d,dmg); S.freeze=o.fz??(o.last?14:4); d.y=Math.min(d.y,0);
   if(o.last){ setSt(d,'air'); d.y=-3; d.vy=o.vy??-17; d.vx=(o.vx??11)*(o.dir||a.dir); } else { setSt(d,'held'); d.vx=0; d.hold=o.hold||0; }

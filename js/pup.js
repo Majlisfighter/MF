@@ -16,13 +16,16 @@ const PP={
  slA:[0,-318,-16,10,196,184,202,188,-70,0,0,76,0,0,10], slB:[24,-216,44,-10,42,30,46,30,-98,0,20,96,0,0,-20], // دبكة أرضية
  thA:[-14,-292,-18,8,224,262,52,110,-84,0,0,74,0,0,90], thB:[30,-286,22,-6,96,70,-20,40,-92,0,12,90,0,0,60],
  run:[30,-272,40,-22,20,104,46,128,-96,-30,30,60,0,0,60], run2:[30,-280,42,-22,40,110,26,118,60,0,0,-96,-30,30,60],
+ lim:[-4,-288,-10,-16,-26,10,24,40,-58,0,10,62,-4,18,96], lim2:[-4,-292,-6,-20,-64,-34,58,70,-52,0,16,66,-14,26,100], kn:[-6,-176,8,22,8,30,16,34,-96,-4,64,64,0,0,94], kn2:[18,-150,38,30,26,40,34,46,-104,-4,70,50,0,0,94], flat:[0,-290,2,8,160,176,30,52,-52,0,26,46,-6,30,110],
  taunt:[0,-304,-8,-6,206,200,-34,64,-70,0,0,70,0,0,24], dz:[0,-292,10,18,2,18,6,24,-70,0,0,74,0,0,90], blk:[-8,-286,2,8,60,150,66,146,-80,0,0,78,0,0,96]};
 // الحركات: لحظة (بالإطار) ووضعية
 const PA={ idle:{l:62,k:[[0,'idle'],[31,'idle2'],[62,'idle']]}, walk:{l:44,k:[[0,'w0'],[11,'w1'],[22,'w2'],[33,'w3'],[44,'w0']]}, run:{l:20,k:[[0,'run'],[10,'run2'],[20,'run']]},
  punch:{k:[[0,'idle'],[18,'pA'],[24,'pB'],[31,'pB'],[46,'idle']]}, bat:{k:[[0,'idle'],[22,'bA'],[28,'bB'],[38,'bB'],[56,'idle']]}, sweep:{k:[[0,'idle'],[22,'sA'],[30,'sB'],[38,'sB'],[56,'idle']]}, kick:{k:[[0,'idle'],[18,'kA'],[26,'kB'],[34,'kB'],[52,'idle']]},
- hurt1:{k:[[0,'h1'],[9,'h1'],[24,'idle']]}, hurt2:{k:[[0,'h2'],[9,'h2'],[24,'idle']]}, air:{k:[[0,'h1'],[7,'air'],[60,'air']]}, lie:{k:[[0,'fall'],[6,'lie'],[14,'lie']]}, up:{k:[[0,'lie'],[16,'up1'],[34,'idle']]},
+ hurt1:{k:[[0,'h1'],[9,'h1'],[24,'idle']]}, hurt2:{k:[[0,'h2'],[9,'h2'],[24,'idle']]}, air:{k:[[0,'h1'],[9,'lim2'],[60,'lim2']]}, lie:{k:[[0,'lim2'],[9,'lim'],[14,'lim']]}, up:{k:[[0,'lim'],[13,'kn'],[22,'kn'],[38,'idle']]}, koB:{k:[[0,'h1'],[10,'lim'],[26,'lim2'],[40,'lim']]}, koK:{k:[[0,'h2'],[13,'kn'],[24,'kn2'],[40,'flat'],[60,'flat']]}, koS:{k:[[0,'dz'],[16,'h2'],[30,'dz'],[44,'kn'],[58,'lim']]},
  slam:{k:[[0,'idle'],[26,'slA'],[38,'slA'],[45,'slB'],[64,'slB'],[84,'idle']]}, throw:{k:[[0,'idle'],[22,'thA'],[29,'thB'],[38,'thB'],[54,'idle']]}, taunt:{k:[[0,'idle'],[14,'taunt'],[48,'taunt'],[64,'idle']]}, dizzy:{l:60,k:[[0,'dz'],[30,'h2'],[60,'dz']]}, block:{k:[[0,'blk'],[40,'blk']]} };
-function pupPose(an,t){ const A=PA[an]||PA.idle; if(A.l) t=((t%A.l)+A.l)%A.l; const K=A.k; let i=0; while(i<K.length-2&&t>=K[i+1][0]) i++; const a=PP[K[i][1]],b=PP[K[i+1][1]]; let k=Math.max(0,Math.min(1,(t-K[i][0])/(K[i+1][0]-K[i][0]))); k=A.l?(an==='walk'||an==='run'?k:k*k*(3-2*k)):K[i+1][0]-K[i][0]<9?1-(1-k)*(1-k):k*k*(3-2*k); return a.map((v,j)=>v+(b[j]-v)*k); }
+// مشية حقيقية: القدم تثبت على الأرض ٦٠٪ من الخطوة، والذراع عكس الرجل. الدورة الكاملة = ٢٩٣ وحدة مسافة
+function gaitP(ph,calm){ const ft=u=>{ u=((u%1)+1)%1; if(u<.6){ const q=u/.6; return [88-176*q,q>.78?-(q-.78)*30:0,q<.16?-14*(1-q/.16):q>.7?(q-.7)*80:0]; } const q=(u-.6)/.4,e=q*q*(3-2*q); return [-88+176*e,-7*(1-q)-Math.sin(q*3.1416)*40,24-38*q+Math.sin(q*3.1416)*16]; }, n=ft(ph),f=ft(ph+.5),w=Math.cos(ph*6.2832),b=Math.cos(ph*12.5664); return [3*Math.sin(ph*6.2832),-299-6*b,(calm?4:9)+1.5*b,-1.5*b,...(calm?[-4-27*w,16-22*w,8+25*w,34+20*w]:[-6-14*w,80-10*w,36+10*w,112+6*w]),n[0]-4,n[1],n[2],f[0]+4,f[1],f[2],calm?96:62]; }
+function pupPose(an,t,calm){ if(an==='walk') return gaitP(t,calm); const A=PA[an]||PA.idle; if(A.l) t=((t%A.l)+A.l)%A.l; const K=A.k; let i=0; while(i<K.length-2&&t>=K[i+1][0]) i++; const a=PP[K[i][1]],b=PP[K[i+1][1]]; let k=Math.max(0,Math.min(1,(t-K[i][0])/(K[i+1][0]-K[i][0]))); k=A.l?(an==='walk'||an==='run'?k:k*k*(3-2*k)):K[i+1][0]-K[i][0]<9?1-(1-k)*(1-k):k*k*(3-2*k); return a.map((v,j)=>v+(b[j]-v)*k); }
 const poseMix=(a,b,k)=>a.map((v,j)=>v+(b[j]-v)*k);
 /* ---- نسخ ملوّنة: نغيّر لون الدرع والبدلة ونضيف غطاء الرأس ---- */
 const PVR={}; const hsl=(h,s,l)=>{ const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1));}; return [f(0)*255,f(8)*255,f(4)*255]; };
@@ -42,7 +45,7 @@ const WEPS={}; function wepArt(k){ if(WEPS[k]) return WEPS[k]; const m=mk(460,17
   else if(k==='twin'||k==='rod'){ S(R_(-46,-8,250,16,7),steel);S(R_(-46,-10,64,20,7),'#26222c',5); if(k==='rod'){ S(R_(190,-12,30,24,5),'#ffcf3a',5); } }
   return WEPS[k]=m; }
 /* ---- رسم الدمية: القدمان تثبتان على الأرض والركبة تنثني بينهما ---- */
-function drawPup(c,V,p,x,y,s,dir,o={}){ const M=V.m,bw=o.bw||1; c.save(); c.translate(x,y-7*s); c.scale(s*dir,s); if(o.rot) { c.translate(0,-150); c.rotate(o.rot); c.translate(0,150); }
+function drawPup(c,V,p,x,y,s,dir,o={}){ const M=V.m,bw=o.bw||1; c.save(); c.translate(x,y-7*s); c.scale(s*dir,s); if(o.rot){ const k=o.pv||0,q=Math.abs(Math.sin(o.rot)); c.translate(0,-k+(k-(o.rot>0?58:50))*q); c.rotate(o.rot); c.translate(0,k); }
   const part=(k,jx,jy,a,wd=1,ln=1,src=k)=>{ const q=PQ[src]; c.save(); c.translate(jx,jy); c.rotate(a); c.scale(ln,wd); c.rotate(-PAN[src]); c.drawImage(M,q[0],q[1],q[2],q[3],-q[4],-q[5],q[2],q[3]); c.restore(); };
   const W=a=>Math.PI/2-a*PD; // زاوية من الأسفل إلى الأمام
   const hx=p[0],hy=p[1],lean=p[2]*PD,bl=o.hs||1, up=[Math.sin(lean),-Math.cos(lean)], rt=[Math.cos(lean),Math.sin(lean)], tl=PLN.torso*bl, N=[hx+up[0]*tl,hy+up[1]*tl], at=(d,r)=>[N[0]-up[0]*d+rt[0]*r,N[1]-up[1]*d+rt[1]*r];
@@ -50,7 +53,7 @@ function drawPup(c,V,p,x,y,s,dir,o={}){ const M=V.m,bw=o.bw||1; c.save(); c.tran
     const ox=q[4]-88,oy=q[5]-106,A=[fx+ox*Math.cos(pa)-oy*Math.sin(pa),fy+ox*Math.sin(pa)+oy*Math.cos(pa)],l1=PLN[th]*.93,l2=PLN[sh]; let dx=A[0]-h[0],dy=A[1]-h[1],d=Math.hypot(dx,dy),sc=1; if(d>l1+l2-.5){ sc=d/(l1+l2-.5); } const L1=l1*sc,L2=l2*sc,d2=Math.min(d,L1+L2-.01),a0=Math.atan2(dy,dx),ca=(L1*L1+d2*d2-L2*L2)/(2*L1*d2),a1=a0-Math.acos(Math.max(-1,Math.min(1,ca))),K=[h[0]+Math.cos(a1)*L1,h[1]+Math.sin(a1)*L1],a2=Math.atan2(A[1]-K[1],A[0]-K[0]);
     c.save(); c.translate(A[0],A[1]); c.rotate(pa+.38); c.scale(bw>1?1+(bw-1)*.4:1,bw>1?1+(bw-1)*.4:1); c.drawImage(M,q[0],q[1],q[2],q[3],-q[4],-q[5],q[2],q[3]); c.restore();
     part(th,h[0],h[1],a1,bw,sc*.93); part(sh,K[0],K[1],a2,bw,sc); };
-  const arm=(far)=>{ const S=at(far?20:26,far?50:-44*Math.max(1,bw*.96)),u=W(p[far?6:4])+lean*0,f=W(p[far?7:5]),lu=PLN.upN*(far?.94:1),E=[S[0]+Math.cos(u)*lu,S[1]+Math.sin(u)*lu]; if(far){ part('u',S[0],S[1],u,bw,.94,'upN'); const k='foF'; part(k,E[0],E[1],f,bw,1); if(V.wk==='twin') wp(E,f,p[14]-20); } else { if(V.w) wp(E,f,p[14]); part('upN',S[0],S[1],u,bw); part('foN',E[0],E[1],f,bw); } };
+  const arm=(far)=>{ const S=at(far?20:26,far?50:-44*Math.max(1,bw*.96)),u=W(p[far?6:4])+lean*0,f=W(p[far?7:5]),lu=PLN.upN*(far?.94:1),E=[S[0]+Math.cos(u)*lu,S[1]+Math.sin(u)*lu]; if(far){ part('u',S[0],S[1],u,bw,.94,'upN'); const k='foF'; part(k,E[0],E[1],f,bw,1); if(V.wk==='twin'&&!o.nw) wp(E,f,p[14]-20); } else { if(V.w&&!o.nw) wp(E,f,p[14]); part('upN',S[0],S[1],u,bw); part('foN',E[0],E[1],f,bw); } };
   const wp=(E,f,a)=>{ const H=[E[0]+Math.cos(f)*PLN.foN,E[1]+Math.sin(f)*PLN.foN]; c.save(); c.translate(H[0],H[1]); c.rotate(f-a*PD); const z=o.ws||.62; c.scale(z,z); c.drawImage(V.w,-70,-85); c.restore(); };
   if(o.cape) o.cape(c,N,[hx,hy],lean);
   arm(1); leg(1,p[11],p[12],p[13]); leg(0,p[8],p[9],p[10]);
